@@ -30,8 +30,9 @@ Keep package and workspace responsibilities separate:
   service links, UI types, and tests.
 - `workspaces/ui` (`@w/ui`) owns the browser mount point, Webpack config,
   scripts, and static UI Docker image.
-- `packages/worker` (`@p/worker`) owns Temporal worker helpers, placeholder
-  workflow/activity, env parsing, connection retry, and tests.
+- `packages/worker` (`@p/worker`) owns Temporal worker helpers,
+  `agentRunWorkflow`, mock activity, signals/query definitions, env parsing,
+  connection retry, and tests.
 - `workspaces/worker` (`@w/worker`) is the runtime entry point and workflow
   bundle wrapper for Temporal.
 
@@ -115,6 +116,8 @@ The API currently exposes:
 - `GET /api/tenants/:tenantId/runs`
 - `POST /api/tenants/:tenantId/runs`
 - `GET /api/tenants/:tenantId/runs/:runId`
+- `POST /api/tenants/:tenantId/runs/:runId/approve`
+- `POST /api/tenants/:tenantId/runs/:runId/reject`
 
 `yarn dev:api` sets `PORT=4000`. If `PORT` is omitted, `@vyriy/server` defaults
 to `3000`.

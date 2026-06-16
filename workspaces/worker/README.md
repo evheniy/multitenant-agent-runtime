@@ -56,8 +56,14 @@ service from `dist/worker` with `node index.js`.
 The Compose service sets `TEMPORAL_ADDRESS=temporal:7233` and
 `TEMPORAL_TASK_QUEUE=agent-runs`, then joins the shared `runtime` network.
 
+## Current Flow
+
+The worker registers `agentRunWorkflow`, `placeholderWorkflow`, and all activity
+implementations exported by `@p/worker`. `agentRunWorkflow` calls the mock
+`runAgentTask` activity, waits for approve/reject signals, and exposes current
+state through `getRunStateQuery`.
+
 ## Next steps
 
-- Implement the real `agentRunWorkflow`.
-- Add a human-in-the-loop approval signal.
 - Call an isolated agent runner through activities.
+- Persist run state outside the in-memory API registry.

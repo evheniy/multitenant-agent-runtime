@@ -4635,7 +4635,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@temporalio/client@npm:1.18.1":
+"@temporalio/client@npm:1.18.1, @temporalio/client@npm:^1.18.1":
   version: 1.18.1
   resolution: "@temporalio/client@npm:1.18.1"
   dependencies:
@@ -6125,6 +6125,8 @@ __metadata:
 "@w/api@workspace:workspaces/api":
   version: 0.0.0-use.local
   resolution: "@w/api@workspace:workspaces/api"
+  dependencies:
+    "@temporalio/client": "npm:^1.18.1"
   languageName: unknown
   linkType: soft
 

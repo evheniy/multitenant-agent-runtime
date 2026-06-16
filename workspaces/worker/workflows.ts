@@ -1,1 +1,7 @@
-export { placeholderWorkflow } from '../../packages/worker/workflows.js';
+export {
+  agentRunWorkflow,
+  getRunStateQuery,
+  approveRunSignal,
+  placeholderWorkflow,
+  rejectRunSignal,
+} from '../../packages/worker/workflows.js';

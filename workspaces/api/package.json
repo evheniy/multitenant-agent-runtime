@@ -1,5 +1,8 @@
 {
   "name": "@w/api",
   "type": "module",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@temporalio/client": "^1.18.1"
+  }
 }

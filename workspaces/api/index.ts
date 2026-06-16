@@ -11,16 +11,28 @@ router.get('/api/tenants/:tenantId/runs', async ({ pathParameters }) => {
   return handlers.listTenantRuns(tenantId);
 });
 
-router.post('/api/tenants/:tenantId/runs', async ({ pathParameters }) => {
+router.post('/api/tenants/:tenantId/runs', async ({ body, pathParameters }) => {
   const { tenantId } = pathParameters as { tenantId: string };
 
-  return handlers.createTenantRun(tenantId);
+  return handlers.createTenantRun(tenantId, body ?? null);
 });
 
 router.get('/api/tenants/:tenantId/runs/:runId', async ({ pathParameters }) => {
   const { tenantId, runId } = pathParameters as { tenantId: string; runId: string };
 
   return handlers.getTenantRun(tenantId, runId);
+});
+
+router.post('/api/tenants/:tenantId/runs/:runId/approve', async ({ pathParameters }) => {
+  const { tenantId, runId } = pathParameters as { tenantId: string; runId: string };
+
+  return handlers.approveTenantRun(tenantId, runId);
+});
+
+router.post('/api/tenants/:tenantId/runs/:runId/reject', async ({ pathParameters }) => {
+  const { tenantId, runId } = pathParameters as { tenantId: string; runId: string };
+
+  return handlers.rejectTenantRun(tenantId, runId);
 });
 
 router.get('/openapi.json', async () => handlers.openApiDocument());

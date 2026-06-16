@@ -16,11 +16,30 @@ describe('packages/api/openApiDocument.ts', () => {
     };
 
     expect(document.openapi).toBe('3.0.0');
+    expect(document).toEqual(
+      expect.objectContaining({
+        servers: [
+          {
+            url: 'http://localhost:4000',
+            description: 'Local API server',
+          },
+        ],
+      }),
+    );
     expect(Object.keys(document.paths)).toEqual([
       '/api/tenants/{tenantId}/runs',
       '/api/tenants/{tenantId}/runs/{runId}',
+      '/api/tenants/{tenantId}/runs/{runId}/approve',
+      '/api/tenants/{tenantId}/runs/{runId}/reject',
     ]);
-    expect(Object.keys(document.components.schemas)).toEqual(['Run', 'RunList']);
+    expect(Object.keys(document.components.schemas)).toEqual([
+      'Acknowledgement',
+      'AgentRunEvent',
+      'CreateRunRequest',
+      'CreateRunResponse',
+      'Run',
+      'RunList',
+    ]);
     expect(Object.keys(document.components.parameters)).toEqual(['TenantId', 'RunId']);
   });
 });

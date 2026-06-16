@@ -1,19 +1,15 @@
-import type { GetTenantRun, Run } from './types.js';
+import { json, notFound } from './handlerResults.js';
+import { getRegisteredTenantRun } from './runRegistry.js';
+import { getTemporalClient } from './temporalClient.js';
+import type { GetTenantRun } from './types.js';
 
-/**
- * Get a single run for a tenant.
- *
- * For the foundation step this returns a stubbed run.
- *
- * TODO: query Temporal workflow state instead of returning a stub.
- */
-export const getTenantRun: GetTenantRun = async (tenantId, runId) => {
-  const payload: Run = {
-    tenantId,
-    runId,
-    status: 'created',
-    mode: 'stub',
-  };
+export const getTenantRun: GetTenantRun = async (tenantId, runId, options = {}) => {
+  if (!getRegisteredTenantRun(tenantId, runId)) {
+    return notFound();
+  }
 
-  return Promise.resolve({ body: JSON.stringify(payload) });
+  const temporal = options.temporal ?? (await getTemporalClient());
+  const run = await temporal.getRunState(tenantId, runId);
+
+  return run ? json(run) : notFound();
 };

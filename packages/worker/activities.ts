@@ -1,4 +1,4 @@
-import type { PlaceholderInput, PlaceholderResult } from './types.js';
+import type { PlaceholderInput, PlaceholderResult, RunAgentTaskInput, RunAgentTaskResult } from './types.js';
 
 /**
  * Placeholder activity for the PoC foundation.
@@ -17,3 +17,14 @@ export const placeholderActivity = (input: PlaceholderInput): Promise<Placeholde
     message: `placeholder activity ran for tenant "${tenantId}" run "${runId}"`,
   });
 };
+
+/**
+ * Mock agent task activity for the first Temporal-backed run flow.
+ *
+ * TODO: replace with isolated agent runner work. This is where future LLM,
+ *       RAG, MCP, and tool side effects belong.
+ */
+export const runAgentTask = ({ tenantId, runId, task }: RunAgentTaskInput): Promise<RunAgentTaskResult> =>
+  Promise.resolve({
+    draft: `Draft result for tenant "${tenantId}" run "${runId}" task "${task}".`,
+  });

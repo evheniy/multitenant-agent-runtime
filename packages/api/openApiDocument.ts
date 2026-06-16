@@ -1,5 +1,22 @@
 import type { OpenApiDocument } from './types.js';
 
+const runExample = {
+  tenantId: 'tenant-a',
+  runId: '2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+  task: 'Prepare customer report',
+  status: 'waiting_approval',
+  draft:
+    'Draft result for tenant "tenant-a" run "2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1" task "Prepare customer report".',
+  events: [
+    {
+      at: '2026-06-16T00:00:00.000Z',
+      message: 'Run created',
+    },
+  ],
+  createdAt: '2026-06-16T00:00:00.000Z',
+  updatedAt: '2026-06-16T00:00:01.000Z',
+};
+
 /**
  * Serve the OpenAPI document describing the tenant/run endpoints. Rendered by
  * Scalar (see {@link scalarPage}).
@@ -9,14 +26,14 @@ export const openApiDocument: OpenApiDocument = async () => {
     body: JSON.stringify({
       openapi: '3.0.0',
       info: {
-        title: 'REST API',
-        description: 'A minimal example of an OpenAPI definition in JSON format.',
+        title: 'Multi-tenant Agent Runtime API',
+        description: 'Temporal-backed tenant run API for the local PoC.',
         version: '1.0.0',
       },
       servers: [
         {
-          url: 'http://localhost:3000',
-          description: 'Local server',
+          url: 'http://localhost:4000',
+          description: 'Local API server',
         },
       ],
       paths: {
@@ -35,8 +52,7 @@ export const openApiDocument: OpenApiDocument = async () => {
                     },
                     example: {
                       tenantId: 'tenant-a',
-                      runs: [],
-                      mode: 'stub',
+                      runs: [runExample],
                     },
                   },
                 },
@@ -46,22 +62,38 @@ export const openApiDocument: OpenApiDocument = async () => {
           post: {
             summary: 'Create a tenant run',
             operationId: 'createTenantRun',
+            requestBody: {
+              required: true,
+              content: {
+                'application/json': {
+                  schema: {
+                    $ref: '#/components/schemas/CreateRunRequest',
+                  },
+                  example: {
+                    task: 'Prepare customer report',
+                  },
+                },
+              },
+            },
             responses: {
               '200': {
-                description: 'The created run',
+                description: 'The started run',
                 content: {
                   'application/json': {
                     schema: {
-                      $ref: '#/components/schemas/Run',
+                      $ref: '#/components/schemas/CreateRunResponse',
                     },
                     example: {
                       tenantId: 'tenant-a',
-                      runId: 'stub-run-id',
-                      status: 'created',
-                      mode: 'stub',
+                      runId: '2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+                      workflowId: 'tenant-a:2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+                      status: 'running',
                     },
                   },
                 },
+              },
+              '400': {
+                description: 'Invalid request body',
               },
             },
           },
@@ -82,14 +114,68 @@ export const openApiDocument: OpenApiDocument = async () => {
                     schema: {
                       $ref: '#/components/schemas/Run',
                     },
-                    example: {
-                      tenantId: 'tenant-a',
-                      runId: 'stub-run-id',
-                      status: 'created',
-                      mode: 'stub',
+                    example: runExample,
+                  },
+                },
+              },
+              '404': {
+                description: 'Run not found for the tenant',
+              },
+            },
+          },
+        },
+        '/api/tenants/{tenantId}/runs/{runId}/approve': {
+          parameters: [
+            { $ref: '#/components/parameters/TenantId' },
+            { $ref: '#/components/parameters/RunId' },
+          ],
+          post: {
+            summary: 'Approve a tenant run',
+            operationId: 'approveTenantRun',
+            responses: {
+              '200': {
+                description: 'The updated run state or acknowledgement',
+                content: {
+                  'application/json': {
+                    schema: {
+                      oneOf: [
+                        { $ref: '#/components/schemas/Run' },
+                        { $ref: '#/components/schemas/Acknowledgement' },
+                      ],
                     },
                   },
                 },
+              },
+              '404': {
+                description: 'Run not found for the tenant',
+              },
+            },
+          },
+        },
+        '/api/tenants/{tenantId}/runs/{runId}/reject': {
+          parameters: [
+            { $ref: '#/components/parameters/TenantId' },
+            { $ref: '#/components/parameters/RunId' },
+          ],
+          post: {
+            summary: 'Reject a tenant run',
+            operationId: 'rejectTenantRun',
+            responses: {
+              '200': {
+                description: 'The updated run state or acknowledgement',
+                content: {
+                  'application/json': {
+                    schema: {
+                      oneOf: [
+                        { $ref: '#/components/schemas/Run' },
+                        { $ref: '#/components/schemas/Acknowledgement' },
+                      ],
+                    },
+                  },
+                },
+              },
+              '404': {
+                description: 'Run not found for the tenant',
               },
             },
           },
@@ -112,18 +198,80 @@ export const openApiDocument: OpenApiDocument = async () => {
             required: true,
             schema: {
               type: 'string',
+              format: 'uuid',
             },
-            example: 'stub-run-id',
+            example: '2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
           },
         },
         schemas: {
+          Acknowledgement: {
+            type: 'object',
+            required: ['ok'],
+            properties: {
+              ok: {
+                type: 'boolean',
+                enum: [true],
+              },
+            },
+          },
+          AgentRunEvent: {
+            type: 'object',
+            required: ['at', 'message'],
+            properties: {
+              at: {
+                type: 'string',
+                format: 'date-time',
+              },
+              message: {
+                type: 'string',
+              },
+            },
+          },
+          CreateRunRequest: {
+            type: 'object',
+            required: ['task'],
+            properties: {
+              task: {
+                type: 'string',
+                minLength: 1,
+              },
+            },
+          },
+          CreateRunResponse: {
+            type: 'object',
+            required: [
+              'tenantId',
+              'runId',
+              'workflowId',
+              'status',
+            ],
+            properties: {
+              tenantId: {
+                type: 'string',
+              },
+              runId: {
+                type: 'string',
+                format: 'uuid',
+              },
+              workflowId: {
+                type: 'string',
+              },
+              status: {
+                type: 'string',
+                enum: ['running'],
+              },
+            },
+          },
           Run: {
             type: 'object',
             required: [
               'tenantId',
               'runId',
+              'task',
               'status',
-              'mode',
+              'events',
+              'createdAt',
+              'updatedAt',
             ],
             properties: {
               tenantId: {
@@ -132,21 +280,46 @@ export const openApiDocument: OpenApiDocument = async () => {
               },
               runId: {
                 type: 'string',
-                example: 'stub-run-id',
+                format: 'uuid',
+              },
+              task: {
+                type: 'string',
               },
               status: {
                 type: 'string',
-                example: 'created',
+                enum: [
+                  'running',
+                  'waiting_approval',
+                  'completed',
+                  'rejected',
+                  'failed',
+                ],
               },
-              mode: {
+              draft: {
                 type: 'string',
-                example: 'stub',
+              },
+              result: {
+                type: 'string',
+              },
+              events: {
+                type: 'array',
+                items: {
+                  $ref: '#/components/schemas/AgentRunEvent',
+                },
+              },
+              createdAt: {
+                type: 'string',
+                format: 'date-time',
+              },
+              updatedAt: {
+                type: 'string',
+                format: 'date-time',
               },
             },
           },
           RunList: {
             type: 'object',
-            required: ['tenantId', 'runs', 'mode'],
+            required: ['tenantId', 'runs'],
             properties: {
               tenantId: {
                 type: 'string',
@@ -157,10 +330,6 @@ export const openApiDocument: OpenApiDocument = async () => {
                 items: {
                   $ref: '#/components/schemas/Run',
                 },
-              },
-              mode: {
-                type: 'string',
-                example: 'stub',
               },
             },
           },

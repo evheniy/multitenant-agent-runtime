@@ -10,6 +10,41 @@ export type PlaceholderResult = {
   message: string;
 };
 
+export type AgentRunInput = {
+  tenantId: string;
+  runId: string;
+  task: string;
+};
+
+export type AgentRunStatus = 'running' | 'waiting_approval' | 'completed' | 'rejected' | 'failed';
+
+export type AgentRunEvent = {
+  at: string;
+  message: string;
+};
+
+export type AgentRunState = {
+  tenantId: string;
+  runId: string;
+  task: string;
+  status: AgentRunStatus;
+  draft?: string;
+  result?: string;
+  events: AgentRunEvent[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type RunAgentTaskInput = {
+  tenantId: string;
+  runId: string;
+  task: string;
+};
+
+export type RunAgentTaskResult = {
+  draft: string;
+};
+
 export type WorkerEnvironment = {
   address: string;
   taskQueue: string;

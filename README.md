@@ -13,7 +13,8 @@ It wires together a small but complete local stack:
 - Storybook / MDX docs
 
 The current scope is intentionally small: it creates a runnable local
-foundation with service stubs. There is no real auth, LLM, RAG, or MCP yet.
+Temporal-backed tenant run flow with mock agent work. There is no real auth,
+LLM, RAG, MCP, or Postgres persistence yet.
 
 ## Requirements
 
@@ -58,11 +59,11 @@ credentials (pgAdmin login, Postgres connection, Temporal address).
 
 ## Workspaces
 
-| Workspace                                    | Description                                       |
-| -------------------------------------------- | ------------------------------------------------- |
-| [`@w/api`](./workspaces/api/README.md)       | REST API server (Vyriy) with OpenAPI/Scalar docs. |
-| [`@w/worker`](./workspaces/worker/README.md) | Temporal worker (placeholder workflow/activity).  |
-| [`@w/ui`](./workspaces/ui/README.md)         | React demo UI (`@vyriy/webpack-config`).          |
+| Workspace                                    | Description                                           |
+| -------------------------------------------- | ----------------------------------------------------- |
+| [`@w/api`](./workspaces/api/README.md)       | REST API server (Vyriy) with OpenAPI/Scalar docs.     |
+| [`@w/worker`](./workspaces/worker/README.md) | Temporal worker (`agentRunWorkflow` + mock activity). |
+| [`@w/ui`](./workspaces/ui/README.md)         | React demo UI (`@vyriy/webpack-config`).              |
 
 ## Useful commands
 
@@ -78,17 +79,57 @@ yarn dev:api       # run the API locally (tsx)
 yarn dev:ui        # run the UI locally (webpack serve)
 ```
 
+## Demo flow
+
+Start the full stack:
+
+```bash
+yarn start
+```
+
+Create a run:
+
+```bash
+curl -X POST http://localhost:4000/api/tenants/tenant-a/runs \
+  -H "content-type: application/json" \
+  -d '{"task":"Prepare customer report"}'
+```
+
+Check the run state:
+
+```bash
+curl http://localhost:4000/api/tenants/tenant-a/runs/<runId>
+```
+
+Approve the run:
+
+```bash
+curl -X POST http://localhost:4000/api/tenants/tenant-a/runs/<runId>/approve
+```
+
+Reject a waiting run instead:
+
+```bash
+curl -X POST http://localhost:4000/api/tenants/tenant-a/runs/<runId>/reject
+```
+
+Tenant isolation check:
+
+```bash
+curl http://localhost:4000/api/tenants/tenant-b/runs/<runId>
+```
+
+The cross-tenant request should return `404`. Workflow execution is visible in
+Temporal UI at http://localhost:8233.
+
 ## Current scope
 
-This step only creates a runnable local foundation with service stubs.
-Tenant/run API routes return stub JSON, and the worker registers a placeholder
-workflow and activity. Nothing implements business logic yet.
+Tenant/run API routes start and query Temporal workflows. The worker registers a
+mock `agentRunWorkflow`, waits for approve/reject signals, and calls a mock
+`runAgentTask` activity. The run registry is in memory only.
 
 ## Next steps
 
-- API starts a Temporal workflow on `POST /api/tenants/:tenantId/runs`
-- worker implements `agentRunWorkflow`
-- human-in-the-loop approval signal
 - tenant-scoped run state
 - isolated Docker agent runner
 - React cockpit for start/approve/reject flow

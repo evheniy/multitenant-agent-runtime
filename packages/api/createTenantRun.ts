@@ -1,20 +1,58 @@
-import type { CreateTenantRun, Run } from './types.js';
+import { randomUUID } from 'node:crypto';
 
-/**
- * Create a run for a tenant.
- *
- * For the foundation step this returns a stubbed run.
- *
- * TODO: start the Temporal `agentRunWorkflow` on the `agent-runs` task queue
- *       and return the started workflow/run id.
- */
-export const createTenantRun: CreateTenantRun = async (tenantId) => {
-  const payload: Run = {
+import { badRequest, json } from './handlerResults.js';
+import { registerTenantRun } from './runRegistry.js';
+import { getTemporalClient } from './temporalClient.js';
+import type { CreateRunResponse, CreateTenantRun } from './types.js';
+
+const readTask = (body: string | null): string | undefined => {
+  if (!body) {
+    return undefined;
+  }
+
+  try {
+    const parsed = JSON.parse(body) as { task?: unknown };
+
+    return typeof parsed.task === 'string' && parsed.task.trim() ? parsed.task.trim() : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+export const createTenantRun: CreateTenantRun = async (tenantId, body, options = {}) => {
+  const task = readTask(body);
+
+  if (!task) {
+    return badRequest('Request body must include a non-empty task string');
+  }
+
+  const runId = options.randomUUID?.() ?? randomUUID();
+  const temporal = options.temporal ?? (await getTemporalClient());
+  const { workflowId } = await temporal.startRun({ tenantId, runId, task });
+  const createdAt = new Date().toISOString();
+
+  registerTenantRun({
     tenantId,
-    runId: 'stub-run-id',
-    status: 'created',
-    mode: 'stub',
+    runId,
+    workflowId,
+    task,
+    status: 'running',
+    events: [
+      {
+        at: createdAt,
+        message: 'Run created',
+      },
+    ],
+    createdAt,
+    updatedAt: createdAt,
+  });
+
+  const payload: CreateRunResponse = {
+    tenantId,
+    runId,
+    workflowId,
+    status: 'running',
   };
 
-  return Promise.resolve({ body: JSON.stringify(payload) });
+  return json(payload);
 };

@@ -1,10 +1,71 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { APIGatewayProxyEvent } from '@vyriy/router';
+import type { HandlerResult } from '@p/api';
 
 const apiMock = jest.fn((handler) => ({
   handler,
 }));
 const serverMock = jest.fn();
+const listTenantRunsMock = jest.fn(
+  (tenantId: string): Promise<HandlerResult> => Promise.resolve({ body: JSON.stringify({ tenantId, runs: [] }) }),
+);
+const createTenantRunMock = jest.fn(
+  (tenantId: string, body: string | null): Promise<HandlerResult> =>
+    Promise.resolve({
+      body: JSON.stringify({
+        tenantId,
+        body,
+        runId: 'run-a',
+        workflowId: `${tenantId}:run-a`,
+        status: 'running',
+      }),
+    }),
+);
+const getTenantRunMock = jest.fn(
+  (tenantId: string, runId: string): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, runId }) }),
+);
+const approveTenantRunMock = jest.fn(
+  (tenantId: string, runId: string): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, runId, status: 'completed' }) }),
+);
+const rejectTenantRunMock = jest.fn(
+  (tenantId: string, runId: string): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, runId, status: 'rejected' }) }),
+);
+const openApiDocumentMock = jest.fn(
+  (): Promise<HandlerResult> =>
+    Promise.resolve({
+      body: JSON.stringify({
+        paths: {
+          '/api/tenants/{tenantId}/runs': {},
+          '/api/tenants/{tenantId}/runs/{runId}': {},
+          '/api/tenants/{tenantId}/runs/{runId}/approve': {},
+          '/api/tenants/{tenantId}/runs/{runId}/reject': {},
+        },
+        components: {
+          parameters: {
+            TenantId: {},
+            RunId: {},
+          },
+          schemas: {
+            Run: {},
+            RunList: {},
+          },
+        },
+      }),
+    }),
+);
+const scalarPageMock = jest.fn(
+  (): Promise<HandlerResult> =>
+    Promise.resolve({
+      body: "Scalar.createApiReference('#app', { url: '/openapi.json' })",
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+      },
+      statusCode: 200,
+    }),
+);
 
 jest.mock('@vyriy/handler', () => ({
   api: apiMock,
@@ -14,12 +75,27 @@ jest.mock('@vyriy/server', () => ({
   server: serverMock,
 }));
 
+jest.mock('@p/api', () => ({
+  approveTenantRun: approveTenantRunMock,
+  createTenantRun: createTenantRunMock,
+  getTenantRun: getTenantRunMock,
+  listTenantRuns: listTenantRunsMock,
+  openApiDocument: openApiDocumentMock,
+  rejectTenantRun: rejectTenantRunMock,
+  scalarPage: scalarPageMock,
+}));
+
 describe('workspaces/api/index.ts', () => {
-  const getEvent = (path: string): APIGatewayProxyEvent =>
+  beforeEach(() => {
+    jest.resetModules();
+    jest.clearAllMocks();
+  });
+
+  const getEvent = (path: string, method = 'GET', body: string | null = null): APIGatewayProxyEvent =>
     ({
-      body: null,
+      body,
       headers: {},
-      httpMethod: 'GET',
+      httpMethod: method,
       path,
       pathParameters: null,
       queryStringParameters: null,
@@ -53,6 +129,8 @@ describe('workspaces/api/index.ts', () => {
     expect(Object.keys(openApiDocument.paths)).toEqual([
       '/api/tenants/{tenantId}/runs',
       '/api/tenants/{tenantId}/runs/{runId}',
+      '/api/tenants/{tenantId}/runs/{runId}/approve',
+      '/api/tenants/{tenantId}/runs/{runId}/reject',
     ]);
     expect(Object.keys(openApiDocument.components.schemas)).toEqual(['Run', 'RunList']);
     expect(Object.keys(openApiDocument.components.parameters)).toEqual(['TenantId', 'RunId']);
@@ -76,34 +154,61 @@ describe('workspaces/api/index.ts', () => {
       statusCode: 404,
     });
 
-    const postEvent = (path: string): APIGatewayProxyEvent => ({
-      ...getEvent(path),
-      httpMethod: 'POST',
-    });
-
     await expect(handler(getEvent('/api/tenants/tenant-a/runs'))).resolves.toEqual({
-      body: JSON.stringify({ tenantId: 'tenant-a', runs: [], mode: 'stub' }),
+      body: JSON.stringify({ tenantId: 'tenant-a', runs: [] }),
       statusCode: 200,
     });
+    expect(listTenantRunsMock).toHaveBeenCalledWith('tenant-a');
 
-    await expect(handler(postEvent('/api/tenants/tenant-a/runs'))).resolves.toEqual({
+    await expect(
+      handler(getEvent('/api/tenants/tenant-a/runs', 'POST', JSON.stringify({ task: 'Prepare customer report' }))),
+    ).resolves.toEqual({
       body: JSON.stringify({
         tenantId: 'tenant-a',
-        runId: 'stub-run-id',
-        status: 'created',
-        mode: 'stub',
+        body: JSON.stringify({ task: 'Prepare customer report' }),
+        runId: 'run-a',
+        workflowId: 'tenant-a:run-a',
+        status: 'running',
       }),
       statusCode: 200,
     });
+    expect(createTenantRunMock).toHaveBeenCalledWith(
+      'tenant-a',
+      JSON.stringify({
+        task: 'Prepare customer report',
+      }),
+    );
 
-    await expect(handler(getEvent('/api/tenants/tenant-a/runs/stub-run-id'))).resolves.toEqual({
+    await handler(getEvent('/api/tenants/tenant-a/runs', 'POST'));
+    expect(createTenantRunMock).toHaveBeenCalledWith('tenant-a', null);
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/runs/run-a'))).resolves.toEqual({
       body: JSON.stringify({
         tenantId: 'tenant-a',
-        runId: 'stub-run-id',
-        status: 'created',
-        mode: 'stub',
+        runId: 'run-a',
       }),
       statusCode: 200,
     });
+    expect(getTenantRunMock).toHaveBeenCalledWith('tenant-a', 'run-a');
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/runs/run-a/approve', 'POST'))).resolves.toEqual({
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runId: 'run-a',
+        status: 'completed',
+      }),
+      statusCode: 200,
+    });
+    expect(approveTenantRunMock).toHaveBeenCalledWith('tenant-a', 'run-a');
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/runs/run-a/reject', 'POST'))).resolves.toEqual({
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runId: 'run-a',
+        status: 'rejected',
+      }),
+      statusCode: 200,
+    });
+    expect(rejectTenantRunMock).toHaveBeenCalledWith('tenant-a', 'run-a');
   });
 });

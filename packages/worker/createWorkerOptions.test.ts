@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import type { NativeConnection } from '@temporalio/worker';
 
-import { placeholderActivity } from './activities.js';
+import { placeholderActivity, runAgentTask } from './activities.js';
 import { createWorkerOptions } from './createWorkerOptions.js';
 
 describe('packages/worker/createWorkerOptions.ts', () => {
@@ -25,7 +25,7 @@ describe('packages/worker/createWorkerOptions.ts', () => {
       namespace: 'default',
       taskQueue: 'agent-runs',
       workflowsPath: '/app/workflows.js',
-      activities: { placeholderActivity },
+      activities: { placeholderActivity, runAgentTask },
     });
   });
 });

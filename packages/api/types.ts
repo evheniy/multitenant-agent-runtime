@@ -1,18 +1,34 @@
-export type RunMode = 'stub';
+export type AgentRunStatus = 'running' | 'waiting_approval' | 'completed' | 'rejected' | 'failed';
 
-/** A single tenant run (stubbed for the foundation step). */
+export type AgentRunEvent = {
+  at: string;
+  message: string;
+};
+
+/** A single tenant run. */
 export type Run = {
   tenantId: string;
   runId: string;
-  status: string;
-  mode: RunMode;
+  task: string;
+  status: AgentRunStatus;
+  draft?: string;
+  result?: string;
+  events: AgentRunEvent[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateRunResponse = {
+  tenantId: string;
+  runId: string;
+  workflowId: string;
+  status: 'running';
 };
 
 /** The list of runs for a tenant. */
 export type RunList = {
   tenantId: string;
   runs: Run[];
-  mode: RunMode;
 };
 
 /**
@@ -26,14 +42,46 @@ export type HandlerResult = {
   statusCode?: number;
 };
 
+export type AgentRunInput = {
+  tenantId: string;
+  runId: string;
+  task: string;
+};
+
+export type StartedRun = {
+  workflowId: string;
+};
+
+export type TenantRunTemporal = {
+  startRun: (input: AgentRunInput) => Promise<StartedRun>;
+  getRunState: (tenantId: string, runId: string) => Promise<Run | undefined>;
+  approveRun: (tenantId: string, runId: string) => Promise<Run | undefined>;
+  rejectRun: (tenantId: string, runId: string) => Promise<Run | undefined>;
+};
+
+export type HandlerOptions = {
+  temporal?: TenantRunTemporal;
+  randomUUID?: () => string;
+};
+
 /** List the runs for a tenant. */
-export type ListTenantRuns = (tenantId: string) => Promise<HandlerResult>;
+export type ListTenantRuns = (tenantId: string, options?: HandlerOptions) => Promise<HandlerResult>;
 
 /** Create a run for a tenant. */
-export type CreateTenantRun = (tenantId: string) => Promise<HandlerResult>;
+export type CreateTenantRun = (
+  tenantId: string,
+  body: string | null,
+  options?: HandlerOptions,
+) => Promise<HandlerResult>;
 
 /** Get a single run for a tenant. */
-export type GetTenantRun = (tenantId: string, runId: string) => Promise<HandlerResult>;
+export type GetTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
+
+/** Approve a waiting tenant run. */
+export type ApproveTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
+
+/** Reject a waiting tenant run. */
+export type RejectTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
 
 /** Serve the OpenAPI document for the tenant/run endpoints. */
 export type OpenApiDocument = () => Promise<HandlerResult>;
