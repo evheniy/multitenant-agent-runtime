@@ -18,12 +18,22 @@ LLM, RAG, MCP, or Postgres persistence yet.
 
 ## Demo
 
+The PoC includes published Storybook documentation with demo notes,
+screenshots, and a recorded flow:
+[Live demo docs](https://evheniy.github.io/multitenant-agent-runtime/?path=/docs/docs-demo--api).
+
 ▶ Watch the recorded cockpit flow before reading the implementation details:
 [docs/demo.md](./docs/demo.md). It shows tenant-scoped runs, tenant tab
 isolation, selecting a running job, and approving it through the UI.
 
+The demo shows a multi-tenant agent runtime cockpit: tenant selection, agent run
+creation, Temporal-backed workflow state, human approval, completion, and tenant
+isolation.
+
 Quick links:
 
+- [Live docs](https://evheniy.github.io/multitenant-agent-runtime/?path=/docs/docs-demo--api)
+- [Repository](https://github.com/evheniy/multitenant-agent-runtime)
 - [Recorded walkthrough](./docs/demo.md)
 - [Full-flow video](./docs/images/demo-full-flow.webm)
 - [Demo screenshots](./docs/demo.md#screenshots)
