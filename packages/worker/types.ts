@@ -12,6 +12,12 @@ export type PlaceholderResult = {
   message: string;
 };
 
+/** Placeholder activity contract for the PoC foundation. */
+export type PlaceholderActivity = (input: PlaceholderInput) => Promise<PlaceholderResult>;
+
+/** Placeholder workflow contract for the PoC foundation. */
+export type PlaceholderWorkflow = PlaceholderActivity;
+
 /** Input accepted by {@link AgentRunState}-producing run workflows. */
 export type AgentRunInput = {
   tenantId: string;
@@ -41,17 +47,11 @@ export type AgentRunState = {
   updatedAt: string;
 };
 
-/** Input accepted by the (mock) agent task activity. */
-export type RunAgentTaskInput = {
-  tenantId: string;
-  runId: string;
-  task: string;
-};
+/** Mock agent task activity contract. */
+export type RunAgentTask = (input: AgentRunInput) => Promise<{ draft: string }>;
 
-/** Draft result returned by the (mock) agent task activity. */
-export type RunAgentTaskResult = {
-  draft: string;
-};
+/** Tenant agent run workflow contract. */
+export type AgentRunWorkflow = (input: AgentRunInput) => Promise<AgentRunState>;
 
 /** Normalized worker runtime configuration. */
 export type WorkerEnvironment = {
@@ -73,3 +73,6 @@ export type WorkerEnvironmentSource = Partial<
     string
   >
 >;
+
+/** Reads and normalizes worker runtime configuration. */
+export type ReadWorkerEnvironment = (source?: WorkerEnvironmentSource) => WorkerEnvironment;

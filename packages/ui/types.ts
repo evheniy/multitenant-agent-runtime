@@ -10,6 +10,9 @@ export type ServiceLink = {
 /** Lifecycle status of a tenant agent run. Mirrors the `@p/api` run status. */
 export type AgentRunStatus = 'running' | 'waiting_approval' | 'completed' | 'rejected' | 'failed';
 
+/** Human decision accepted by a waiting run. */
+export type RunDecision = 'approve' | 'reject';
+
 /** A single workflow event in a run's timeline. */
 export type AgentRunEvent = {
   at: string;

@@ -46,13 +46,21 @@ describe('packages/api/getTenantRun.ts', () => {
     expect(temporal.getRunState).not.toHaveBeenCalled();
   });
 
-  it('returns not found when Temporal has no state for the registered run', async () => {
+  it('returns the registered run when Temporal has no state yet', async () => {
     jest.mocked(temporal.getRunState).mockResolvedValueOnce(undefined);
     registerTenantRun({ ...run, workflowId: 'tenant-a:run-a' });
 
     await expect(getTenantRun('tenant-a', 'run-a', { temporal })).resolves.toEqual({
-      body: JSON.stringify({ message: 'Not Found' }),
-      statusCode: 404,
+      body: JSON.stringify(run),
+    });
+  });
+
+  it('returns the registered run when Temporal cannot be queried yet', async () => {
+    jest.mocked(temporal.getRunState).mockRejectedValueOnce(new Error('workflow not ready'));
+    registerTenantRun({ ...run, workflowId: 'tenant-a:run-a' });
+
+    await expect(getTenantRun('tenant-a', 'run-a', { temporal })).resolves.toEqual({
+      body: JSON.stringify(run),
     });
   });
 });

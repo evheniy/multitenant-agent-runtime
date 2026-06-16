@@ -20,17 +20,20 @@ export type ConnectToTemporalOptions = {
   log?: WorkerLog;
 };
 
+/** Connects to Temporal with retry behavior based on worker configuration. */
+export type ConnectToTemporal = (options: ConnectToTemporalOptions) => Promise<TemporalConnection>;
+
 /**
  * Connects to the Temporal frontend, retrying on failure up to
  * `environment.connectionAttempts` times with `environment.connectionRetryDelayMs`
  * between attempts. Rethrows the last error once attempts are exhausted.
  */
-export const connectToTemporal = async ({
+export const connectToTemporal: ConnectToTemporal = async ({
   environment,
   connect = (options) => NativeConnection.connect(options),
   sleep = defaultSleep,
   log = console,
-}: ConnectToTemporalOptions): Promise<TemporalConnection> => {
+}) => {
   for (let attempt = 1; attempt <= environment.connectionAttempts; attempt += 1) {
     try {
       return await connect({ address: environment.address });

@@ -1,4 +1,4 @@
-import type { PlaceholderInput, PlaceholderResult, RunAgentTaskInput, RunAgentTaskResult } from './types.js';
+import type { PlaceholderActivity, RunAgentTask } from './types.js';
 
 /**
  * Placeholder activity for the PoC foundation.
@@ -6,7 +6,7 @@ import type { PlaceholderInput, PlaceholderResult, RunAgentTaskInput, RunAgentTa
  * TODO: replace with real agent-run side effects (LLM calls, RAG, MCP, tool
  *       execution). Activities are where all non-deterministic work belongs.
  */
-export const placeholderActivity = (input: PlaceholderInput): Promise<PlaceholderResult> => {
+export const placeholderActivity: PlaceholderActivity = (input) => {
   const tenantId = input.tenantId ?? 'unknown';
   const runId = input.runId ?? 'unknown';
 
@@ -24,7 +24,7 @@ export const placeholderActivity = (input: PlaceholderInput): Promise<Placeholde
  * TODO: replace with isolated agent runner work. This is where future LLM,
  *       RAG, MCP, and tool side effects belong.
  */
-export const runAgentTask = ({ tenantId, runId, task }: RunAgentTaskInput): Promise<RunAgentTaskResult> =>
+export const runAgentTask: RunAgentTask = ({ tenantId, runId, task }) =>
   Promise.resolve({
     draft: `Draft result for tenant "${tenantId}" run "${runId}" task "${task}".`,
   });

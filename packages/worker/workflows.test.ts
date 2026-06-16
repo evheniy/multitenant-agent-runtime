@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import type { PlaceholderInput, PlaceholderResult, RunAgentTaskInput, RunAgentTaskResult } from './types.js';
+import type { PlaceholderActivity, RunAgentTask } from './types.js';
 
-const placeholderActivityMock = jest.fn<(input: PlaceholderInput) => Promise<PlaceholderResult>>();
-const runAgentTaskMock = jest.fn<(input: RunAgentTaskInput) => Promise<RunAgentTaskResult>>();
+const placeholderActivityMock = jest.fn<PlaceholderActivity>();
+const runAgentTaskMock = jest.fn<RunAgentTask>();
 const handlers = new Map<string, () => unknown>();
 
 jest.mock('@temporalio/workflow', () => ({

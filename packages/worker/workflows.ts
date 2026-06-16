@@ -4,10 +4,10 @@ import type * as activities from './activities.js';
 import type {
   AgentRunEvent,
   AgentRunInput,
+  AgentRunWorkflow,
   AgentRunState,
-  PlaceholderInput,
-  PlaceholderResult,
-  RunAgentTaskResult,
+  PlaceholderWorkflow,
+  RunAgentTask,
 } from './types.js';
 
 const { placeholderActivity, runAgentTask } = proxyActivities<typeof activities>({
@@ -76,8 +76,8 @@ const updateState = (state: AgentRunState, patch: Partial<AgentRunState>, messag
  *       - human-in-the-loop approval via a Temporal signal
  *       - calling the isolated agent runner through activities
  */
-export const placeholderWorkflow = async (input: PlaceholderInput): Promise<PlaceholderResult> => {
-  const result: PlaceholderResult = await placeholderActivity(input);
+export const placeholderWorkflow: PlaceholderWorkflow = async (input) => {
+  const result = await placeholderActivity(input);
 
   return result;
 };
@@ -91,7 +91,7 @@ export const placeholderWorkflow = async (input: PlaceholderInput): Promise<Plac
  * final state once the run is completed or rejected; throws if the activity
  * fails, after marking the run `failed`.
  */
-export const agentRunWorkflow = async (input: AgentRunInput): Promise<AgentRunState> => {
+export const agentRunWorkflow: AgentRunWorkflow = async (input) => {
   let state = createInitialState(input);
   let approved = false;
   let rejected = false;
@@ -104,7 +104,7 @@ export const agentRunWorkflow = async (input: AgentRunInput): Promise<AgentRunSt
     rejected = true;
   });
 
-  let activityResult: RunAgentTaskResult;
+  let activityResult: Awaited<ReturnType<RunAgentTask>>;
 
   try {
     activityResult = await runAgentTask(input);

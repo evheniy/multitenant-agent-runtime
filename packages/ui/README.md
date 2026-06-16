@@ -15,9 +15,19 @@ import { App } from '@p/ui';
 export const Root = () => <App apiUrl="http://localhost:4000" />;
 ```
 
-`App` is the demo cockpit: it shows API status, a tenant selector, a task form, a
-runs list, the selected run's details, approve/reject actions, an event log, and
-local service links. It polls the selected run while its status is non-terminal.
+`App` is the demo cockpit: it shows API status, tenant tabs, a task form, a runs
+list, the selected run's details, approve/reject actions, an event log, loading
+indicators, and local service links. It polls the selected run while its status
+is non-terminal.
+
+## Internal layout
+
+- `App.tsx` composes the cockpit page.
+- `hooks/useCockpit.ts` owns cockpit state, polling, API calls, optimistic runs,
+  and tenant selection behavior.
+- `components/` contains focused UI sections such as tenant tabs, task form,
+  runs list, selected run details, spinner, and service links.
+- `styles.ts` keeps shared inline style tokens used by the cockpit components.
 
 ## Exports
 

@@ -43,8 +43,11 @@ entry:
 - `AgentRunInput` - input accepted by `agentRunWorkflow`.
 - `AgentRunState` - queryable workflow state.
 - `AgentRunStatus` - run status.
-- `RunAgentTaskInput` - input accepted by the mock activity.
-- `RunAgentTaskResult` - draft result returned by the mock activity.
+- `PlaceholderActivity` - placeholder activity function contract.
+- `PlaceholderWorkflow` - placeholder workflow function contract.
+- `RunAgentTask` - mock activity function contract.
+- `AgentRunWorkflow` - tenant run workflow function contract.
+- `ReadWorkerEnvironment` - worker environment reader function contract.
 - `WorkerEnvironment` - normalized worker runtime configuration.
 - `WorkerEnvironmentSource` - environment-like source used for configuration.
 

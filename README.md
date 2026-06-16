@@ -16,6 +16,15 @@ The current scope is intentionally small: it creates a runnable local
 Temporal-backed tenant run flow with mock agent work. There is no real auth,
 LLM, RAG, MCP, or Postgres persistence yet.
 
+## Demo
+
+▶ Watch the recorded cockpit flow before reading the implementation details:
+[docs/demo.md](./docs/demo.md). It shows tenant-scoped runs, tenant tab
+isolation, selecting a running job, and approving it through the UI.
+
+Direct video link:
+[docs/images/demo-full-flow.webm](./docs/images/demo-full-flow.webm).
+
 ## Architecture
 
 A tenant starts an agent run from the React cockpit. The REST API starts a
@@ -159,7 +168,8 @@ Temporal UI at http://localhost:8233.
 ## Demo flow: React cockpit
 
 The React cockpit at http://localhost:3000 drives the same flow from the
-browser. See [docs/react-cockpit.md](./docs/react-cockpit.md) for details.
+browser. See [docs/react-cockpit.md](./docs/react-cockpit.md) for cockpit
+details and [docs/demo.md](./docs/demo.md) for the recorded walkthrough.
 
 1. Start the stack:
 

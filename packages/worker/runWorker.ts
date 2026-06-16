@@ -24,12 +24,14 @@ export type RunWorkerOptions = {
   activityImplementations?: ActivityImplementations;
 };
 
+export type RunWorker = (options: RunWorkerOptions) => Promise<void>;
+
 /**
  * Connects to Temporal (with startup retries), creates a worker for the
  * configured namespace and task queue, logs the connection details, and runs
  * the worker until it stops. The dependencies are injectable for testing.
  */
-export const runWorker = async ({
+export const runWorker: RunWorker = async ({
   environment,
   workflowsPath,
   connect,
@@ -37,7 +39,7 @@ export const runWorker = async ({
   sleep,
   log = console,
   activityImplementations,
-}: RunWorkerOptions): Promise<void> => {
+}) => {
   const connection: NativeConnection = await connectToTemporal({
     environment,
     connect,

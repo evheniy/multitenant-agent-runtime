@@ -79,7 +79,7 @@ const flush = async () => {
   });
 };
 
-const setNativeValue = (element: HTMLInputElement | HTMLSelectElement, value: string) => {
+const setNativeValue = (element: HTMLInputElement, value: string) => {
   const prototype = Object.getPrototypeOf(element) as object;
   const descriptor = Object.getOwnPropertyDescriptor(prototype, 'value');
   descriptor?.set?.call(element, value);
@@ -95,13 +95,6 @@ const changeInput = (element: HTMLInputElement, value: string) => {
   act(() => {
     setNativeValue(element, value);
     element.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-};
-
-const changeSelect = (element: HTMLSelectElement, value: string) => {
-  act(() => {
-    setNativeValue(element, value);
-    element.dispatchEvent(new Event('change', { bubbles: true }));
   });
 };
 
@@ -124,6 +117,9 @@ const runRow = (view: HTMLElement, runId: string) =>
 const actionButton = (view: HTMLElement, label: string) =>
   [...view.querySelectorAll('button')].find((button) => button.textContent === label) as HTMLButtonElement;
 
+const tenantTab = (view: HTMLElement, tenant: string) =>
+  [...view.querySelectorAll('[role="tab"]')].find((button) => button.textContent === tenant) as HTMLButtonElement;
+
 describe('packages/ui/App.tsx', () => {
   afterEach(() => {
     act(() => {
@@ -136,12 +132,12 @@ describe('packages/ui/App.tsx', () => {
     jest.useRealTimers();
   });
 
-  it('renders the header, tenant options, empty runs, and default service links', async () => {
+  it('renders the header, tenant tabs, empty runs, and default service links', async () => {
     const { view } = await renderApp();
 
     expect(view.textContent).toContain('Multi-tenant Agent Runtime PoC');
     expect(view.querySelector('code')?.textContent).toBe('http://api.local/healthcheck');
-    expect([...view.querySelectorAll('option')].map((option) => option.value)).toEqual([
+    expect([...view.querySelectorAll('[role="tab"]')].map((option) => option.textContent)).toEqual([
       'tenant-a',
       'tenant-b',
       'tenant-c',
@@ -259,6 +255,7 @@ describe('packages/ui/App.tsx', () => {
 
     expect(startButton(view).disabled).toBe(true);
     expect(startButton(view).textContent).toBe('Starting…');
+    expect(view.textContent).toContain('Creating run');
 
     await act(async () => {
       create.resolve({
@@ -369,7 +366,7 @@ describe('packages/ui/App.tsx', () => {
     click(runRow(view, 'run-1234'));
     await flush();
 
-    expect(view.textContent).toContain('Loading run…');
+    expect(view.textContent).toContain('Loading run');
 
     await act(async () => {
       get.resolve(waitingRun);
@@ -389,7 +386,7 @@ describe('packages/ui/App.tsx', () => {
     await flush();
     expect(view.textContent).toContain('Draft result for tenant-a');
 
-    changeSelect(view.querySelector('select') as HTMLSelectElement, 'tenant-b');
+    click(tenantTab(view, 'tenant-b'));
     await flush();
 
     expect(api.listTenantRuns).toHaveBeenLastCalledWith('http://api.local', 'tenant-b');

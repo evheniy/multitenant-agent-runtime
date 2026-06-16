@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:24-slim AS build
 
 WORKDIR /app
 COPY . .
@@ -6,7 +6,7 @@ RUN corepack enable
 RUN yarn install --immutable
 RUN yarn build:worker
 
-FROM node:24-alpine AS runtime
+FROM node:24-slim AS runtime
 
 WORKDIR /app
 COPY --chown=node:node --from=build /app/dist/worker .

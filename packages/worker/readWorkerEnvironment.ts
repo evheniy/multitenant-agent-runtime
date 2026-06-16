@@ -1,4 +1,4 @@
-import type { WorkerEnvironment, WorkerEnvironmentSource } from './types.js';
+import type { ReadWorkerEnvironment } from './types.js';
 
 const defaultConnectionAttempts = 30;
 const defaultConnectionRetryDelayMs = 2000;
@@ -19,7 +19,7 @@ const readPositiveInteger = (value: string | undefined, fallback: number): numbe
  * attempts, 2000ms delay). Non-positive or invalid numeric values fall back to
  * their defaults.
  */
-export const readWorkerEnvironment = (source: WorkerEnvironmentSource = process.env): WorkerEnvironment => ({
+export const readWorkerEnvironment: ReadWorkerEnvironment = (source = process.env) => ({
   address: source.TEMPORAL_ADDRESS ?? 'localhost:7233',
   taskQueue: source.TEMPORAL_TASK_QUEUE ?? 'agent-runs',
   namespace: source.TEMPORAL_NAMESPACE ?? 'default',

@@ -9,7 +9,7 @@ through the tenant-scoped REST API at http://localhost:4000.
 The cockpit makes the core PoC flow visible end to end:
 
 ```txt
-select tenant
+select tenant tab
 -> start agent run
 -> see workflow status
 -> see draft
@@ -19,14 +19,15 @@ select tenant
 -> verify another tenant cannot see the run
 ```
 
-## Tenant selector
+## Tenant tabs
 
-The selector switches the active tenant (`tenant-a`, `tenant-b`, `tenant-c`).
-Changing the tenant:
+The tabs switch the active tenant (`tenant-a`, `tenant-b`, `tenant-c`). Changing
+the tenant:
 
 - reloads the runs list for that tenant,
 - clears the selected run,
-- shows an empty state when the tenant has no runs.
+- shows an empty state when the tenant has no runs,
+- shows a loading indicator while the runs request is in flight.
 
 This is the visible tenant isolation check: a run created for `tenant-a` is not
 listed for `tenant-b`.
@@ -34,9 +35,10 @@ listed for `tenant-b`.
 ## Agent run lifecycle
 
 Starting a run posts the task to `POST /api/tenants/:tenantId/runs`. The cockpit
-then selects the new run and polls `GET /api/tenants/:tenantId/runs/:runId` while
-the status is non-terminal (`running`, `waiting_approval`). Polling stops once
-the run reaches a terminal status (`completed`, `rejected`, `failed`).
+then selects the new run immediately, shows it optimistically, and polls
+`GET /api/tenants/:tenantId/runs/:runId` while the status is non-terminal
+(`running`, `waiting_approval`). Polling stops once the run reaches a terminal
+status (`completed`, `rejected`, `failed`).
 
 The selected run panel shows the tenant, run id, task, a status badge, the draft,
 the result, and the ordered event log.

@@ -1,0 +1,65 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import Home from './images/demo-01-home.png';
+import CreatingRun from './images/demo-02-creating-run.png';
+import WaitingApproval from './images/demo-03-waiting-approval.png';
+import CompletedRun from './images/demo-04-completed-run.png';
+import TenantIsolation from './images/demo-05-tenant-isolation.png';
+import ReturnTenantA from './images/demo-06-return-to-tenant-a.png';
+import FullFlowVideo from './images/demo-full-flow.webm';
+
+<Meta title="Docs/Demo" />
+
+# UI demo
+
+This walkthrough was captured from the real Docker Compose stack with Playwright. It exercises the browser UI at `http://localhost:3000`, the API at `http://localhost:4000`, and the Temporal worker on the `agent-runs` task queue.
+
+## How it was captured
+
+```bash
+docker compose up --build
+```
+
+Then a Playwright script opened the cockpit, started a run for `tenant-a`, switched to `tenant-b`, started a separate `tenant-b` run, switched back to `tenant-a`, selected the first run, and approved it.
+
+## Full flow video
+
+The video shows the full happy path plus tenant isolation: `tenant-a` gets its own run, `tenant-b` does not see it, `tenant-b` can start a separate run, and returning to `tenant-a` brings back the original run for approval.
+
+<video controls muted playsInline width="100%" src={FullFlowVideo} />
+
+## 1. Cockpit ready
+
+The cockpit starts on `tenant-a`, checks API health, and shows an empty runs list.
+
+<img src={Home} alt="Cockpit ready" />
+
+## 2. Run request in flight
+
+Starting an agent run disables the start button and shows a visible loading indicator while the request is in flight.
+
+<img src={CreatingRun} alt="Run request in flight" />
+
+## 3. Waiting for approval
+
+After Temporal runs the mock agent task, the workflow moves to `waiting_approval`. The selected run panel shows the draft and approve/reject actions.
+
+<img src={WaitingApproval} alt="Waiting for approval" />
+
+## 4. Completed run
+
+Approving the run sends the Temporal signal, refreshes the selected run, and shows the completed result and event log.
+
+<img src={CompletedRun} alt="Completed run" />
+
+## 5. Tenant isolation
+
+Switching to `tenant-b` reloads the tenant-scoped runs list. The run created for `tenant-a` is not visible.
+
+<img src={TenantIsolation} alt="Tenant isolation" />
+
+## 6. Return to tenant-a
+
+Switching back to `tenant-a` shows the completed run again.
+
+<img src={ReturnTenantA} alt="Return to tenant-a" />

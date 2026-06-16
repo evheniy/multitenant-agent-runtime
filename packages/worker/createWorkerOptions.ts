@@ -6,23 +6,23 @@ import type { WorkerEnvironment } from './types.js';
 /** The activity implementations registered with the worker. */
 export type ActivityImplementations = typeof activities;
 
-export type CreateWorkerOptionsParams = {
+export type CreateWorkerOptions = (params: {
   connection: NativeConnection;
   environment: WorkerEnvironment;
   workflowsPath: string;
   activityImplementations?: ActivityImplementations;
-};
+}) => WorkerOptions;
 
 /**
  * Builds `@temporalio/worker` options from a live connection, the normalized
  * environment, the workflow bundle path, and the activity implementations.
  */
-export const createWorkerOptions = ({
+export const createWorkerOptions: CreateWorkerOptions = ({
   connection,
   environment,
   workflowsPath,
   activityImplementations = activities,
-}: CreateWorkerOptionsParams): WorkerOptions => ({
+}) => ({
   connection,
   namespace: environment.namespace,
   taskQueue: environment.taskQueue,
