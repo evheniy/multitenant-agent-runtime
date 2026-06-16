@@ -6,10 +6,12 @@ import type { Sleep, TemporalConnect, WorkerLog } from './connectToTemporal.js';
 import { createWorkerOptions, type ActivityImplementations } from './createWorkerOptions.js';
 import type { WorkerEnvironment } from './types.js';
 
+/** Minimal runnable worker surface (`@temporalio/worker`'s `Worker`). */
 export type WorkerRunner = {
   run: () => Promise<void>;
 };
 
+/** Factory that builds a runnable worker from `WorkerOptions` (injectable for tests). */
 export type CreateTemporalWorker = (options: WorkerOptions) => Promise<WorkerRunner>;
 
 export type RunWorkerOptions = {
@@ -22,6 +24,11 @@ export type RunWorkerOptions = {
   activityImplementations?: ActivityImplementations;
 };
 
+/**
+ * Connects to Temporal (with startup retries), creates a worker for the
+ * configured namespace and task queue, logs the connection details, and runs
+ * the worker until it stops. The dependencies are injectable for testing.
+ */
 export const runWorker = async ({
   environment,
   workflowsPath,

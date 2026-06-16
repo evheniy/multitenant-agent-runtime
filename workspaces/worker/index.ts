@@ -1,3 +1,6 @@
+// Worker runtime entry point: reads the Temporal configuration from the
+// environment, resolves the workflow bundle path, and runs the `@p/worker`
+// worker. Exits non-zero on a fatal startup error.
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

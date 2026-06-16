@@ -1,5 +1,6 @@
 import type { ServiceLink } from './types.js';
 
+/** Builds the local service links shown in the cockpit for the given API URL. */
 export const createServiceLinks = (apiUrl: string): ServiceLink[] => [
   { label: 'API', href: apiUrl },
   { label: 'API health', href: `${apiUrl}/healthcheck` },

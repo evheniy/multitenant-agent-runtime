@@ -108,7 +108,7 @@ services:
     networks:
       - runtime
 
-  docs:
+  storybook:
     build:
       context: .
       dockerfile: .storybook/Dockerfile

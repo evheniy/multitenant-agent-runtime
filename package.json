@@ -48,6 +48,7 @@
     "@vyriy/html": "^0.8.6",
     "@vyriy/jest-config": "^0.8.6",
     "@vyriy/path": "^0.8.6",
+    "@vyriy/pause": "^0.8.6",
     "@vyriy/prettier-config": "^0.8.6",
     "@vyriy/render": "^0.8.6",
     "@vyriy/request": "^0.8.6",

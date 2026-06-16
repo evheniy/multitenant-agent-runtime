@@ -34,7 +34,6 @@ await runWorker({
 | `connectToTemporal`     | Connects to Temporal with startup retries.       |
 | `createWorkerOptions`   | Creates `@temporalio/worker` options.            |
 | `runWorker`             | Connects, creates, logs, and runs the worker.    |
-| `sleep`                 | Promise-based delay helper for retry loops.      |
 
 ## Types
 

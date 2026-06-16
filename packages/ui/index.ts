@@ -1,5 +1,18 @@
 export type * from './types.js';
 export { App } from './App.js';
+export { StatusBadge } from './StatusBadge.js';
 export { checkApiHealth } from './checkApiHealth.js';
+export { cockpitApi } from './cockpitApi.js';
 export { createServiceLinks } from './createServiceLinks.js';
+export { errorMessage } from './errorMessage.js';
+export { formatEventTime } from './formatEventTime.js';
 export { getHealthLabel } from './getHealthLabel.js';
+export { getStatusLabel } from './getStatusLabel.js';
+export { isTerminalStatus } from './isTerminalStatus.js';
+export { shortenRunId } from './shortenRunId.js';
+export { tenants } from './tenants.js';
+export { approveTenantRun } from './approveTenantRun.js';
+export { createTenantRun } from './createTenantRun.js';
+export { getTenantRun } from './getTenantRun.js';
+export { listTenantRuns } from './listTenantRuns.js';
+export { rejectTenantRun } from './rejectTenantRun.js';

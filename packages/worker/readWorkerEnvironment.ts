@@ -13,6 +13,12 @@ const readPositiveInteger = (value: string | undefined, fallback: number): numbe
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 };
 
+/**
+ * Reads and normalizes the Temporal worker configuration from an environment-like
+ * source, applying defaults (`localhost:7233`, `agent-runs`, `default`, 30
+ * attempts, 2000ms delay). Non-positive or invalid numeric values fall back to
+ * their defaults.
+ */
 export const readWorkerEnvironment = (source: WorkerEnvironmentSource = process.env): WorkerEnvironment => ({
   address: source.TEMPORAL_ADDRESS ?? 'localhost:7233',
   taskQueue: source.TEMPORAL_TASK_QUEUE ?? 'agent-runs',

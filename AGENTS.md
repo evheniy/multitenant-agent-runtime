@@ -155,6 +155,7 @@ namespace is `default`.
 - Every new public export must be re-exported from the package or module public entry point.
 - Add or update public-surface tests when exports change.
 - Add JSDoc for public exports when behavior, parameters, return values, or usage expectations need explanation.
+- Always keep JSDoc actualized: whenever you change an export's signature, behavior, return value, defaults, or HTTP route, update its JSDoc in the same change. Treat a stale or contradictory doc comment as a bug, and remove JSDoc for anything you delete.
 - Avoid exporting internal helpers only to make tests easier.
 - Do not hand-maintain package `exports` maps unless the project has a real custom publishing need.
 
@@ -215,7 +216,7 @@ yarn jest packages/<package> --runInBand --coverage=false
 
 - Keep changes scoped to the requested behavior.
 - Avoid unrelated refactors and metadata churn.
-- Sync implementation, tests, docs, examples, and public re-exports together.
+- Sync implementation, tests, docs, JSDoc, examples, and public re-exports together.
 - Do not introduce new dependencies unless they clearly reduce complexity or are already part of the project direction.
 - Prefer small, reviewable changes over broad rewrites.
 - Preserve existing conventions unless there is a clear reason to change them.
@@ -225,6 +226,7 @@ yarn jest packages/<package> --runInBand --coverage=false
 Check that the change is complete:
 
 - Public exports are updated.
+- JSDoc on changed exports matches their current signature and behavior.
 - Public-surface tests are updated when exports change.
 - Matching unit tests exist for new behavior.
 - README examples still match the real API.

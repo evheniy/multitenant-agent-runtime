@@ -14,8 +14,11 @@ const { placeholderActivity, runAgentTask } = proxyActivities<typeof activities>
   startToCloseTimeout: '1 minute',
 });
 
+/** Signal that approves a run waiting for human approval. */
 export const approveRunSignal = defineSignal('approveRun');
+/** Signal that rejects a run waiting for human approval. */
 export const rejectRunSignal = defineSignal('rejectRun');
+/** Query that returns the current {@link AgentRunState} of a run. */
 export const getRunStateQuery = defineQuery<AgentRunState>('getRunState');
 
 const now = (): string => new Date(Date.now()).toISOString();
@@ -79,6 +82,15 @@ export const placeholderWorkflow = async (input: PlaceholderInput): Promise<Plac
   return result;
 };
 
+/**
+ * Tenant agent run workflow with human-in-the-loop approval.
+ *
+ * Runs the (mock) agent task to produce a draft, then waits for either
+ * {@link approveRunSignal} or {@link rejectRunSignal}. The full lifecycle and
+ * its event timeline are exposed through {@link getRunStateQuery}. Returns the
+ * final state once the run is completed or rejected; throws if the activity
+ * fails, after marking the run `failed`.
+ */
 export const agentRunWorkflow = async (input: AgentRunInput): Promise<AgentRunState> => {
   let state = createInitialState(input);
   let approved = false;

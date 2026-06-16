@@ -16,6 +16,40 @@ The current scope is intentionally small: it creates a runnable local
 Temporal-backed tenant run flow with mock agent work. There is no real auth,
 LLM, RAG, MCP, or Postgres persistence yet.
 
+## Architecture
+
+A tenant starts an agent run from the React cockpit. The REST API starts a
+Temporal workflow; the worker runs the (mock) agent task, produces a draft, and
+waits for a human approve/reject decision. Every run is scoped to its tenant, so
+one tenant never sees another tenant's runs.
+
+```mermaid
+flowchart LR
+  UI["React cockpit (:3000)"] -->|REST /api/tenants/:tenantId/runs| API["REST API · Vyriy (:4000)"]
+  API -->|start / approve / reject / query| T["Temporal (:7233)"]
+  T <-->|"task queue: agent-runs"| W["Worker: agentRunWorkflow + mock activity"]
+  API -. tenant-scoped, in-memory .-> REG["Run registry"]
+  TUI["Temporal UI (:8233)"] --> T
+  subgraph data ["Provisioned — not used for persistence yet"]
+    PG[("Postgres (:5432)")] --- PGA["pgAdmin (:5050)"]
+  end
+  DOCS["Storybook / docs (:6006)"]
+```
+
+Run lifecycle (the status shown in the cockpit and queried from the workflow):
+
+```mermaid
+stateDiagram-v2
+  [*] --> running
+  running --> waiting_approval: agent task produced draft
+  running --> failed: activity error
+  waiting_approval --> completed: approve
+  waiting_approval --> rejected: reject
+  completed --> [*]
+  rejected --> [*]
+  failed --> [*]
+```
+
 ## Requirements
 
 - Node.js `>=24.0.0`
@@ -121,6 +155,27 @@ curl http://localhost:4000/api/tenants/tenant-b/runs/<runId>
 
 The cross-tenant request should return `404`. Workflow execution is visible in
 Temporal UI at http://localhost:8233.
+
+## Demo flow: React cockpit
+
+The React cockpit at http://localhost:3000 drives the same flow from the
+browser. See [docs/react-cockpit.md](./docs/react-cockpit.md) for details.
+
+1. Start the stack:
+
+   ```bash
+   yarn start
+   ```
+
+2. Open the UI: http://localhost:3000
+3. Select `tenant-a`.
+4. Start an agent run with the task `Prepare customer report`.
+5. Wait for the status to become `waiting_approval`.
+6. Optionally open Temporal UI at http://localhost:8233 to inspect the workflow.
+7. Click **Approve** in the cockpit.
+8. Verify the status becomes `completed`.
+9. Switch to `tenant-b` and confirm the run is not visible, then switch back to
+   `tenant-a` and confirm it is visible again.
 
 ## Current scope
 

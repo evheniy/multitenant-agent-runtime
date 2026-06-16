@@ -100,6 +100,34 @@ describe('packages/api/temporalClient.ts', () => {
     await expect(temporal.getRunState('tenant-a', 'run-a')).resolves.toBeUndefined();
   });
 
+  it('returns undefined when a workflow query exceeds the timeout', async () => {
+    queryMock.mockReturnValue(new Promise<unknown>(() => {}));
+
+    const { createTemporalClient } = await import('./temporalClient.js');
+    const temporal = await createTemporalClient();
+
+    jest.useFakeTimers();
+
+    try {
+      const pending = temporal.getRunState('tenant-a', 'run-a');
+      await jest.advanceTimersByTimeAsync(5000);
+
+      await expect(pending).resolves.toBeUndefined();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('does not cache a failed Temporal connection', async () => {
+    connectMock.mockRejectedValueOnce(new Error('Temporal unavailable'));
+
+    const { getTemporalClient } = await import('./temporalClient.js');
+
+    await expect(getTemporalClient()).rejects.toThrow('Temporal unavailable');
+    await expect(getTemporalClient()).resolves.toBeDefined();
+    expect(connectMock).toHaveBeenCalledTimes(2);
+  });
+
   it('reuses and resets the default Temporal client promise', async () => {
     process.env.TEMPORAL_ADDRESS = 'temporal:7233';
     process.env.TEMPORAL_NAMESPACE = 'default';

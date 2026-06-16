@@ -1,13 +1,16 @@
 import { NativeConnection } from '@temporalio/worker';
 import type { NativeConnection as TemporalConnection } from '@temporalio/worker';
+import { pause as defaultSleep } from '@vyriy/pause';
 
-import { sleep as defaultSleep } from './sleep.js';
 import type { WorkerEnvironment } from './types.js';
 
+/** Opens a Temporal connection for the given frontend address. */
 export type TemporalConnect = (options: { address: string }) => Promise<TemporalConnection>;
 
+/** Delays for the given number of milliseconds (injectable for tests). */
 export type Sleep = (ms: number) => Promise<void>;
 
+/** Minimal logger used by the connection retry loop. */
 export type WorkerLog = Pick<Console, 'log'>;
 
 export type ConnectToTemporalOptions = {
@@ -17,6 +20,11 @@ export type ConnectToTemporalOptions = {
   log?: WorkerLog;
 };
 
+/**
+ * Connects to the Temporal frontend, retrying on failure up to
+ * `environment.connectionAttempts` times with `environment.connectionRetryDelayMs`
+ * between attempts. Rethrows the last error once attempts are exhausted.
+ */
 export const connectToTemporal = async ({
   environment,
   connect = (options) => NativeConnection.connect(options),

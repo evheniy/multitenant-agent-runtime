@@ -5974,7 +5974,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vyriy/pause@npm:0.8.6":
+"@vyriy/pause@npm:0.8.6, @vyriy/pause@npm:^0.8.6":
   version: 0.8.6
   resolution: "@vyriy/pause@npm:0.8.6"
   checksum: 10c0/0135396c56740828fa0adcb460fe91007349ddaacd87da2bcee872ea0643343d2bdbabf0291c3f70507eaa2e471ae1667dc558fa717a690df7b8b90dbac77df6
@@ -11557,6 +11557,7 @@ __metadata:
     "@vyriy/html": "npm:^0.8.6"
     "@vyriy/jest-config": "npm:^0.8.6"
     "@vyriy/path": "npm:^0.8.6"
+    "@vyriy/pause": "npm:^0.8.6"
     "@vyriy/prettier-config": "npm:^0.8.6"
     "@vyriy/render": "npm:^0.8.6"
     "@vyriy/request": "npm:^0.8.6"

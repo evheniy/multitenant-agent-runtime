@@ -1,5 +1,7 @@
+/** Lifecycle status of a tenant agent run. */
 export type AgentRunStatus = 'running' | 'waiting_approval' | 'completed' | 'rejected' | 'failed';
 
+/** A single timestamped event in a run's timeline. */
 export type AgentRunEvent = {
   at: string;
   message: string;
@@ -18,6 +20,7 @@ export type Run = {
   updatedAt: string;
 };
 
+/** Response body returned when a run is created (always starts `running`). */
 export type CreateRunResponse = {
   tenantId: string;
   runId: string;
@@ -42,16 +45,23 @@ export type HandlerResult = {
   statusCode?: number;
 };
 
+/** Input used to start an agent run workflow. */
 export type AgentRunInput = {
   tenantId: string;
   runId: string;
   task: string;
 };
 
+/** Identifier of a started workflow. */
 export type StartedRun = {
   workflowId: string;
 };
 
+/**
+ * Temporal-facing operations the handlers depend on. Injectable so handlers can
+ * be tested without a live Temporal connection. `getRunState`/`approveRun`/
+ * `rejectRun` resolve to `undefined` when the workflow state cannot be read.
+ */
 export type TenantRunTemporal = {
   startRun: (input: AgentRunInput) => Promise<StartedRun>;
   getRunState: (tenantId: string, runId: string) => Promise<Run | undefined>;
@@ -59,28 +69,41 @@ export type TenantRunTemporal = {
   rejectRun: (tenantId: string, runId: string) => Promise<Run | undefined>;
 };
 
+/** Injectable handler dependencies (Temporal client, id generator) for tests. */
 export type HandlerOptions = {
   temporal?: TenantRunTemporal;
   randomUUID?: () => string;
 };
 
-/** List the runs for a tenant. */
+/** `GET /api/tenants/:tenantId/runs` — lists the runs for a tenant. */
 export type ListTenantRuns = (tenantId: string, options?: HandlerOptions) => Promise<HandlerResult>;
 
-/** Create a run for a tenant. */
+/**
+ * `POST /api/tenants/:tenantId/runs` — starts a run from a JSON body
+ * `{ task }`. Responds `400` when the task is missing or empty.
+ */
 export type CreateTenantRun = (
   tenantId: string,
   body: string | null,
   options?: HandlerOptions,
 ) => Promise<HandlerResult>;
 
-/** Get a single run for a tenant. */
+/**
+ * `GET /api/tenants/:tenantId/runs/:runId` — returns one run, or `404` when the
+ * run is unknown for the tenant.
+ */
 export type GetTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
 
-/** Approve a waiting tenant run. */
+/**
+ * `POST /api/tenants/:tenantId/runs/:runId/approve` — approves a waiting run, or
+ * `404` when the run is unknown for the tenant.
+ */
 export type ApproveTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
 
-/** Reject a waiting tenant run. */
+/**
+ * `POST /api/tenants/:tenantId/runs/:runId/reject` — rejects a waiting run, or
+ * `404` when the run is unknown for the tenant.
+ */
 export type RejectTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
 
 /** Serve the OpenAPI document for the tenant/run endpoints. */

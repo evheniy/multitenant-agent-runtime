@@ -16,7 +16,6 @@ describe('packages/worker/index.ts', () => {
       'rejectRunSignal',
       'runAgentTask',
       'runWorker',
-      'sleep',
     ]);
   });
 });

@@ -1,3 +1,5 @@
+// HTTP entry point: builds the Vyriy router, maps the tenant/run routes (plus
+// OpenAPI and Scalar docs) to the `@p/api` handlers, and starts the server.
 import { server } from '@vyriy/server';
 import { api } from '@vyriy/handler';
 import { createRouter } from '@vyriy/router';

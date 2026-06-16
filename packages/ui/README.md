@@ -2,9 +2,10 @@
 
 Reusable React UI for the multi-tenant agent runtime PoC.
 
-The package owns the application component and small UI helpers. The
-[`@w/ui`](../../workspaces/ui/README.md) workspace is a thin browser entry point
-that mounts this package and provides the Webpack runtime configuration.
+The package owns the cockpit application component, the API client, and small UI
+helpers. The [`@w/ui`](../../workspaces/ui/README.md) workspace is a thin browser
+entry point that mounts this package and provides the Webpack runtime
+configuration.
 
 ## Usage
 
@@ -14,14 +15,31 @@ import { App } from '@p/ui';
 export const Root = () => <App apiUrl="http://localhost:4000" />;
 ```
 
+`App` is the demo cockpit: it shows API status, a tenant selector, a task form, a
+runs list, the selected run's details, approve/reject actions, an event log, and
+local service links. It polls the selected run while its status is non-terminal.
+
 ## Exports
 
-| Export                    | Description                                     |
-| ------------------------- | ----------------------------------------------- |
-| `App`                     | React application shell for the local PoC UI.   |
-| `checkApiHealth(apiUrl)`  | Requests the configured API healthcheck route.  |
-| `createServiceLinks(url)` | Creates the local service link list for the UI. |
-| `getHealthLabel(health)`  | Formats a health state for display.             |
+| Export                                      | Description                                       |
+| ------------------------------------------- | ------------------------------------------------- |
+| `App`                                       | Demo cockpit for the tenant run flow.             |
+| `StatusBadge({ status })`                   | Colored badge for a run status.                   |
+| `cockpitApi`                                | Default API client bound to `@vyriy/request`.     |
+| `listTenantRuns(apiUrl, tenantId)`          | Lists the runs for a tenant.                      |
+| `createTenantRun(apiUrl, tenantId, task)`   | Starts a run for a tenant.                        |
+| `getTenantRun(apiUrl, tenantId, runId)`     | Fetches a single run.                             |
+| `approveTenantRun(apiUrl, tenantId, runId)` | Approves a waiting run.                           |
+| `rejectTenantRun(apiUrl, tenantId, runId)`  | Rejects a waiting run.                            |
+| `checkApiHealth(apiUrl)`                    | Requests the configured API healthcheck route.    |
+| `createServiceLinks(url)`                   | Creates the local service link list for the UI.   |
+| `getHealthLabel(health)`                    | Formats a health state for display.               |
+| `getStatusLabel(status)`                    | Human-readable label for a run status.            |
+| `isTerminalStatus(status)`                  | Whether a run status is terminal (stops polling). |
+| `formatEventTime(at)`                       | Formats an event timestamp as a clock time.       |
+| `shortenRunId(runId)`                       | Shortens a run id for compact display.            |
+| `errorMessage(error)`                       | Extracts a readable message from a thrown value.  |
+| `tenants`                                   | Demo tenants used by the cockpit.                 |
 
 ## Types
 
@@ -29,6 +47,12 @@ Shared types live in `types.ts` and are re-exported from the package entry:
 
 - `HealthState` - API health state shown in the UI (`loading`, `ok`, `error`).
 - `ServiceLink` - a link rendered in the local services list.
+- `AgentRunStatus` - lifecycle status of a run.
+- `AgentRunEvent` - a single event in a run's timeline.
+- `AgentRun` - a tenant run as returned by the API.
+- `RunListResponse` / `CreateRunResponse` - API response bodies.
+- `CockpitApi` - the API calls the cockpit needs (injectable in tests).
+- `RunRequest` - minimal request client shape used by the API client.
 
 ## Runtime notes
 
