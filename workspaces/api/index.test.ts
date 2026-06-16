@@ -38,76 +38,24 @@ describe('workspaces/api/index.ts', () => {
       statusCode: number;
     }>;
 
-    await expect(handler(getEvent('/api/test'))).resolves.toEqual({
-      body: JSON.stringify({
-        test: 'ok',
-      }),
-      headers: {
-        'content-type': 'application/json',
-      },
-      statusCode: 200,
-    });
-
     const openApiResponse = await handler(getEvent('/openapi.json'));
 
     expect(openApiResponse).toEqual({
       body: expect.any(String),
-      headers: {
-        'content-type': 'application/json',
-      },
       statusCode: 200,
     });
-    expect(JSON.parse(openApiResponse.body)).toEqual({
-      components: {
-        schemas: {
-          TestResponse: {
-            properties: {
-              test: {
-                example: 'ok',
-                type: 'string',
-              },
-            },
-            required: ['test'],
-            type: 'object',
-          },
-        },
-      },
-      info: {
-        description: 'A minimal example of an OpenAPI definition in JSON format.',
-        title: 'REST API',
-        version: '1.0.0',
-      },
-      openapi: '3.0.0',
-      paths: {
-        '/api/test': {
-          get: {
-            operationId: 'getTest',
-            responses: {
-              '200': {
-                content: {
-                  'application/json': {
-                    example: {
-                      test: 'ok',
-                    },
-                    schema: {
-                      $ref: '#/components/schemas/TestResponse',
-                    },
-                  },
-                },
-                description: 'A successful test response',
-              },
-            },
-            summary: 'Test endpoint',
-          },
-        },
-      },
-      servers: [
-        {
-          description: 'Local server',
-          url: 'http://localhost:3000',
-        },
-      ],
-    });
+
+    const openApiDocument = JSON.parse(openApiResponse.body) as {
+      paths: Record<string, unknown>;
+      components: { parameters: Record<string, unknown>; schemas: Record<string, unknown> };
+    };
+
+    expect(Object.keys(openApiDocument.paths)).toEqual([
+      '/api/tenants/{tenantId}/runs',
+      '/api/tenants/{tenantId}/runs/{runId}',
+    ]);
+    expect(Object.keys(openApiDocument.components.schemas)).toEqual(['Run', 'RunList']);
+    expect(Object.keys(openApiDocument.components.parameters)).toEqual(['TenantId', 'RunId']);
 
     const docsResponse = await handler(getEvent('/'));
 
@@ -119,11 +67,43 @@ describe('workspaces/api/index.ts', () => {
       statusCode: 200,
     });
 
+    // `/healthcheck` is handled by the real `api()` wrapper (mocked here), so the
+    // router alone treats it as Not Found.
     await expect(handler(getEvent('/healthcheck'))).resolves.toEqual({
       body: JSON.stringify({
         message: 'Not Found',
       }),
       statusCode: 404,
+    });
+
+    const postEvent = (path: string): APIGatewayProxyEvent => ({
+      ...getEvent(path),
+      httpMethod: 'POST',
+    });
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/runs'))).resolves.toEqual({
+      body: JSON.stringify({ tenantId: 'tenant-a', runs: [], mode: 'stub' }),
+      statusCode: 200,
+    });
+
+    await expect(handler(postEvent('/api/tenants/tenant-a/runs'))).resolves.toEqual({
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runId: 'stub-run-id',
+        status: 'created',
+        mode: 'stub',
+      }),
+      statusCode: 200,
+    });
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/runs/stub-run-id'))).resolves.toEqual({
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runId: 'stub-run-id',
+        status: 'created',
+        mode: 'stub',
+      }),
+      statusCode: 200,
     });
   });
 });

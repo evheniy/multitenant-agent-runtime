@@ -1,0 +1,20 @@
+{
+  "name": "@w/ui",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "sh bin/start.sh",
+    "build": "sh bin/build.sh"
+  },
+  "dependencies": {
+    "@p/ui": "workspace:*",
+    "@vyriy/hoc": "^0.8.6",
+    "@vyriy/render": "^0.8.6",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3"
+  }
+}

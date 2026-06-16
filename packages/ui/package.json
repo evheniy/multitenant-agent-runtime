@@ -1,0 +1,12 @@
+{
+  "name": "@p/ui",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@vyriy/request": "^0.8.6",
+    "react": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17"
+  }
+}

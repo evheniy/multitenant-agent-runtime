@@ -4,6 +4,126 @@ This repository follows a calm engineering style: changes should be explicit, re
 
 Use this guide as the default behavior for AI agents and contributors working in this repository. Prefer local package conventions when they are more specific than this document.
 
+## Project Snapshot
+
+This is a local PoC foundation for a multi-tenant agent runtime. The current
+scope is a runnable stack with service stubs; there is no real auth, LLM, RAG,
+MCP, tenant persistence, or production workflow logic yet.
+
+The local stack includes:
+
+- REST API using `@vyriy/server`, `@vyriy/handler`, and `@vyriy/router`.
+- Reusable API handlers in `@p/api`.
+- React UI in `@p/ui`, mounted by the `@w/ui` browser workspace.
+- Temporal worker logic in `@p/worker`, started by the `@w/worker` runtime.
+- Postgres, pgAdmin, Temporal dev server, Temporal UI, and Storybook docs.
+
+## Workspace Map
+
+Keep package and workspace responsibilities separate:
+
+- `packages/api` (`@p/api`) owns pure route handlers, OpenAPI document, Scalar
+  page, shared API types, and handler tests.
+- `workspaces/api` (`@w/api`) is a thin HTTP entry point. It creates the router,
+  maps routes to `@p/api`, and starts the server.
+- `packages/ui` (`@p/ui`) owns reusable React UI, API health checks, local
+  service links, UI types, and tests.
+- `workspaces/ui` (`@w/ui`) owns the browser mount point, Webpack config,
+  scripts, and static UI Docker image.
+- `packages/worker` (`@p/worker`) owns Temporal worker helpers, placeholder
+  workflow/activity, env parsing, connection retry, and tests.
+- `workspaces/worker` (`@w/worker`) is the runtime entry point and workflow
+  bundle wrapper for Temporal.
+
+Prefer putting reusable behavior in `packages/*` and process/runtime wiring in
+`workspaces/*`.
+
+## Local Stack Knowledge
+
+Use `yarn start` for the Docker Compose stack. It runs:
+
+```bash
+docker compose up --build
+```
+
+Local browser URLs:
+
+- UI: `http://localhost:3000`
+- API: `http://localhost:4000`
+- API health: `http://localhost:4000/healthcheck`
+- Temporal UI: `http://localhost:8233`
+- Storybook/docs: `http://localhost:6006`
+- pgAdmin: `http://localhost:5050`
+
+Inside Docker Compose, services join the `runtime` network. Use service DNS
+names for container-to-container traffic:
+
+- Postgres: `postgres:5432`
+- Temporal: `temporal:7233`
+- API, when called by another container: `api:4000`
+
+Do not add Compose `links`; the shared network and service DNS are the intended
+mechanism.
+
+Keep `API_URL=http://localhost:4000` for the UI Docker build/runtime unless the
+UI architecture changes. `API_URL` is inlined into browser JavaScript, and the
+browser runs on the host where Docker-only names like `api` do not resolve.
+
+Demo credentials and connection details live in `docs/access.md`.
+
+## Commands
+
+Use Yarn 4 via Corepack. The repository requires Node.js `>=24.0.0`.
+
+Common commands:
+
+```bash
+yarn start         # docker compose up --build
+yarn check         # lint + test + build
+yarn lint          # TypeScript + Prettier + ESLint
+yarn test          # Jest
+yarn build         # API + worker + UI + Storybook
+yarn fix           # Prettier + ESLint fixes
+
+yarn dev:api       # local API on PORT=4000
+yarn dev:ui        # local UI on port 3000
+yarn dev:worker    # local worker, expects Temporal to be reachable
+yarn dev:storybook # local Storybook on port 6006
+```
+
+Focused validation examples:
+
+```bash
+yarn jest packages/api --runInBand --coverage=false
+yarn jest packages/ui --runInBand --coverage=false
+yarn jest packages/worker --runInBand --coverage=false
+yarn jest workspaces/api --runInBand --coverage=false
+yarn prettier <files> --check
+yarn eslint <files>
+```
+
+`docker compose config` is useful when Docker is available. In WSL, Docker may
+be unavailable until Docker Desktop WSL integration is enabled.
+
+## Routes and Runtime Defaults
+
+The API currently exposes:
+
+- `GET /`
+- `GET /openapi.json`
+- `GET /healthcheck`
+- `GET /api/tenants/:tenantId/runs`
+- `POST /api/tenants/:tenantId/runs`
+- `GET /api/tenants/:tenantId/runs/:runId`
+
+`yarn dev:api` sets `PORT=4000`. If `PORT` is omitted, `@vyriy/server` defaults
+to `3000`.
+
+Worker environment defaults live in `packages/worker/readWorkerEnvironment.ts`.
+Local development defaults to `TEMPORAL_ADDRESS=localhost:7233`; Docker Compose
+overrides it to `temporal:7233`. The default task queue is `agent-runs`, and the
+namespace is `default`.
+
 ## Core Principles
 
 - Prefer simple modules over clever frameworks or hidden conventions.
@@ -70,6 +190,14 @@ yarn jest packages/<package> --runInBand --coverage=false
 - Update docs when public behavior changes.
 - Keep generated docs wrappers, such as `doc.mdx`, aligned with the README when the project uses them.
 - For component packages, include visual documentation or stories for supported states and common usage.
+- There are seven project README files outside generated/vendor folders: root,
+  `packages/api`, `packages/ui`, `packages/worker`, `workspaces/api`,
+  `workspaces/ui`, and `workspaces/worker`.
+- Storybook `doc.mdx` files import the adjacent `README.md` with `?raw`; when a
+  README title or purpose changes, make sure the matching `Meta title` still
+  makes sense.
+- Keep `docs/access.md` aligned with Docker Compose ports, service names,
+  credentials, and health paths.
 
 ## Components
 

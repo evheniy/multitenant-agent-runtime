@@ -1,0 +1,124 @@
+name: multitenant-agent-runtime
+
+services:
+  ui:
+    build:
+      context: .
+      dockerfile: workspaces/ui/Dockerfile
+    environment:
+      API_URL: http://localhost:4000
+    ports:
+      - '3000:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - runtime
+
+  api:
+    build:
+      context: .
+      dockerfile: workspaces/api/Dockerfile
+    environment:
+      PORT: '4000'
+      DATABASE_URL: postgres://app:app@postgres:5432/app
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_TASK_QUEUE: agent-runs
+    ports:
+      - '4000:4000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+    networks:
+      - runtime
+
+  worker:
+    build:
+      context: .
+      dockerfile: workspaces/worker/Dockerfile
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_TASK_QUEUE: agent-runs
+    depends_on:
+      temporal:
+        condition: service_started
+    networks:
+      - runtime
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d app']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - runtime
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - '5050:80'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - runtime
+
+  temporal:
+    image: temporalio/admin-tools:1.31
+    command:
+      - temporal
+      - server
+      - start-dev
+      - --ip
+      - 0.0.0.0
+      - --namespace
+      - default
+      - --headless
+    ports:
+      - '7233:7233'
+    networks:
+      - runtime
+
+  temporal-ui:
+    image: temporalio/ui:2.51.0
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: http://localhost:8233
+    ports:
+      - '8233:8080'
+    depends_on:
+      temporal:
+        condition: service_started
+    networks:
+      - runtime
+
+  docs:
+    build:
+      context: .
+      dockerfile: .storybook/Dockerfile
+    ports:
+      - '6006:6006'
+    networks:
+      - runtime
+
+volumes:
+  postgres-data: {}
+
+networks:
+  runtime: {}
