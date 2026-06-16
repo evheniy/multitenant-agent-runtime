@@ -8,8 +8,8 @@
   },
   "dependencies": {
     "@p/ui": "workspace:*",
-    "@vyriy/hoc": "^0.8.6",
-    "@vyriy/render": "^0.8.6",
+    "@vyriy/hoc": "^0.8.7",
+    "@vyriy/render": "^0.8.7",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },

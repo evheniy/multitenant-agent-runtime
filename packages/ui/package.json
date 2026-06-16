@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "@vyriy/request": "^0.8.6",
+    "@vyriy/request": "^0.8.7",
     "react": "^19.2.7"
   },
   "devDependencies": {

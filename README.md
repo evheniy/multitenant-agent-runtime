@@ -22,8 +22,11 @@ LLM, RAG, MCP, or Postgres persistence yet.
 [docs/demo.md](./docs/demo.md). It shows tenant-scoped runs, tenant tab
 isolation, selecting a running job, and approving it through the UI.
 
-Direct video link:
-[docs/images/demo-full-flow.webm](./docs/images/demo-full-flow.webm).
+Quick links:
+
+- [Recorded walkthrough](./docs/demo.md)
+- [Full-flow video](./docs/images/demo-full-flow.webm)
+- [Demo screenshots](./docs/demo.md#screenshots)
 
 ## Architecture
 
@@ -59,6 +62,20 @@ stateDiagram-v2
   failed --> [*]
 ```
 
+## Mapping to Meeting Notes
+
+- Multi-tenant run isolation: tenant-scoped API routes, tenant tabs in the UI,
+  tenant-prefixed Temporal workflow IDs, and tenant-scoped run lookup.
+- Temporal orchestration: `agentRunWorkflow` runs on the `agent-runs` task queue,
+  calls the mock agent activity, exposes state through a query, and waits for
+  approve/reject signals.
+- Human approval loop: the React cockpit can select a waiting run and approve or
+  reject it through the API.
+- Demo readiness: Docker Compose starts the full local stack, and
+  [docs/demo.md](./docs/demo.md) includes the recorded UI flow plus screenshots.
+- Persistence and integration gaps: the known missing pieces are listed in
+  [Limitations](#limitations) and [Next steps](#next-steps).
+
 ## Requirements
 
 - Node.js `>=24.0.0`
@@ -83,7 +100,7 @@ and starts the whole local stack. Stop it with `Ctrl+C`, or from another shell:
 docker compose down
 ```
 
-## Local URLs
+## Service URLs
 
 - App UI: http://localhost:3000
 - API: http://localhost:4000
@@ -187,16 +204,25 @@ details and [docs/demo.md](./docs/demo.md) for the recorded walkthrough.
 9. Switch to `tenant-b` and confirm the run is not visible, then switch back to
    `tenant-a` and confirm it is visible again.
 
-## Current scope
+## Limitations
 
 Tenant/run API routes start and query Temporal workflows. The worker registers a
 mock `agentRunWorkflow`, waits for approve/reject signals, and calls a mock
 `runAgentTask` activity. The run registry is in memory only.
 
+- No real LLM call yet; the agent activity returns a deterministic draft.
+- No real RAG pipeline yet.
+- No MCP/tool execution yet.
+- Docker isolated runner is a next step and may stay optional depending on the
+  runtime isolation model.
+- The run registry is in memory. Postgres and pgAdmin are provisioned in the
+  local stack, but durable Postgres-backed run persistence is still next.
+- No real auth or tenant identity model yet.
+
 ## Next steps
 
-- tenant-scoped run state
 - isolated Docker agent runner
-- React cockpit for start/approve/reject flow
 - Postgres persistence
 - RAG/MCP extension points
+- auth and tenant identity model
+- observability around workflow and activity execution

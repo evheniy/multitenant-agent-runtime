@@ -3743,7 +3743,7 @@ __metadata:
   resolution: "@p/ui@workspace:packages/ui"
   dependencies:
     "@types/react": "npm:^19.2.17"
-    "@vyriy/request": "npm:^0.8.6"
+    "@vyriy/request": "npm:^0.8.7"
     react: "npm:^19.2.7"
   languageName: unknown
   linkType: soft
@@ -5846,51 +5846,51 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vyriy/browserslist-config@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/browserslist-config@npm:0.8.6"
+"@vyriy/browserslist-config@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/browserslist-config@npm:0.8.7"
   dependencies:
     browserslist: "npm:^4.28.2"
-  checksum: 10c0/17966c415e2a9a3a098ade65f83590148caba2a11331d02633761ba73ac77a2e0eac2ade89120c2ec90da18f8054ecb6cdd2019f462a3f2c5973d38a7461a944
+  checksum: 10c0/c78903cfd93d9b1ad6596fc4555c6389b186cf4116c272e245bc67b67cc51f59f47f2c94324ad48952632c08177193c36a050094e88a70ba9ce64a085b5a61c9
   languageName: node
   linkType: hard
 
-"@vyriy/chaos@npm:0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/chaos@npm:0.8.6"
+"@vyriy/chaos@npm:0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/chaos@npm:0.8.7"
   dependencies:
-    "@vyriy/error": "npm:0.8.6"
-    "@vyriy/timeout": "npm:0.8.6"
-  checksum: 10c0/17462e6d1bce0fb10e957afd421f4d6760ea4768312f5e6a69d252118aa5f5ed4749ddb1b707196e9b8509bbe31e253c759500fc55b9de9346f27de10eb7fe27
+    "@vyriy/error": "npm:0.8.7"
+    "@vyriy/timeout": "npm:0.8.7"
+  checksum: 10c0/1c6f693799dc81bf0540ed7174b5323f3c8620e3ddf21b5cb86b67a0c9c087015f66c843b4245bb82e8fec53cfef4c65def0a31fec1d6e19ad9e8df12de1b407
   languageName: node
   linkType: hard
 
-"@vyriy/config@npm:0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/config@npm:0.8.6"
+"@vyriy/config@npm:0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/config@npm:0.8.7"
   dependencies:
-    "@vyriy/env": "npm:0.8.6"
-  checksum: 10c0/4c3448c983d0c785feab580365e2540fd4124e4878ce2d68a0c6aeaf1ed77a8c63ff14cf1fbb6eaf42c1beaf0c20cd7e20eede9d305b82d6f3aa8d603de0cefe
+    "@vyriy/env": "npm:0.8.7"
+  checksum: 10c0/88fe717b7b29c57a9f314b5fcdc4e45d5ac88f1f13a34fc27baa060feb61448b9c86a75e51f68a34b225b4270a822d6a79740a8b2fd134e82e0b698c591a280e
   languageName: node
   linkType: hard
 
-"@vyriy/env@npm:0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/env@npm:0.8.6"
-  checksum: 10c0/879d1dc0ae19adb83c6a7d69643b7bc48fb484735f69ab8b900a84581bce8b2e13b39d75d00ec6cefd8d6e59f4e46f04da0d427935652e1cc905b0148803d4c1
+"@vyriy/env@npm:0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/env@npm:0.8.7"
+  checksum: 10c0/e2e11d8893458110c5637627708c55dcc123131467f7676acdcc1e0560e152ba8f1d39815c25fb9542273bf383047ff37802419146252ba851937940552fe2bd
   languageName: node
   linkType: hard
 
-"@vyriy/error@npm:0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/error@npm:0.8.6"
-  checksum: 10c0/a995cc5ea7ac75494c27c55292c9c22766dba0e143d5f2dc8a0e956306e83001674558f323b2fa563d01e1208270cecf1f8c6c436c32e0a7b71238b3d6abb7ca
+"@vyriy/error@npm:0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/error@npm:0.8.7"
+  checksum: 10c0/2f7cda1b634aacf240363e2846c3c4fac8ea77d465aada09f3c77fbec9df57e6e0bbc9f563f67931f30853b858c94162bbaaed55b0baa891d2cc175d585dcbfb
   languageName: node
   linkType: hard
 
-"@vyriy/eslint-config@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/eslint-config@npm:0.8.6"
+"@vyriy/eslint-config@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/eslint-config@npm:0.8.7"
   dependencies:
     "@eslint-react/eslint-plugin": "npm:^5.9.0"
     "@eslint/js": "npm:^10.0.1"
@@ -5909,44 +5909,44 @@ __metadata:
     prettier: "npm:^3.8.4"
     storybook: "npm:^10.4.6"
     yaml-eslint-parser: "npm:^2.0.0"
-  checksum: 10c0/b39c0094d9615d6a2bef89092534b34da6b86d723f3aa9042fd0b90213a837d1d62b0f2c56c5943fdebb94d3a9c3d9ebaf7b767e124364c3e9a73658bbae2014
+  checksum: 10c0/9b63fd138dcb223d485b7edc824f5a1549f2aacc6e39bd4d56c43075565a43c0272b8800b564f881b904d8b28657225ed3a8efd38bbb216fba9787b80f9e9728
   languageName: node
   linkType: hard
 
-"@vyriy/handler@npm:0.8.6, @vyriy/handler@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/handler@npm:0.8.6"
+"@vyriy/handler@npm:0.8.7, @vyriy/handler@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/handler@npm:0.8.7"
   dependencies:
     "@types/aws-lambda": "npm:^8.10.162"
-    "@vyriy/chaos": "npm:0.8.6"
-    "@vyriy/config": "npm:0.8.6"
-    "@vyriy/logger": "npm:0.8.6"
-    "@vyriy/smoke": "npm:0.8.6"
-    "@vyriy/timeout": "npm:0.8.6"
-  checksum: 10c0/06bbbb8c51075398e91a63194d8cab6a1bae57344989bdd21e6a2c2c2d9f56c5f322fcd8aa43200b268958bf1d685aa212362e3b56ffa9366f5d05954bc291dd
+    "@vyriy/chaos": "npm:0.8.7"
+    "@vyriy/config": "npm:0.8.7"
+    "@vyriy/logger": "npm:0.8.7"
+    "@vyriy/smoke": "npm:0.8.7"
+    "@vyriy/timeout": "npm:0.8.7"
+  checksum: 10c0/8b0beb8b97f7943ad7d84128fbf52b269c1b558ae0321848fce699ee97f2c72380f7c82dcd4a05042a63ac6b6047dbf271c56f0c1221a8cb7c0bbce62ee627f7
   languageName: node
   linkType: hard
 
-"@vyriy/hoc@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/hoc@npm:0.8.6"
+"@vyriy/hoc@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/hoc@npm:0.8.7"
   dependencies:
     "@types/react": "npm:^19.2.17"
     react: "npm:^19.2.7"
-  checksum: 10c0/737708198b6ee1101090d401bcfc8382a969714708911097791ed24ed95940542273bb0ccd4650e6fd1c24cb019d6d82c4a112336e9bbff40f10342b5c2b5f9f
+  checksum: 10c0/c6e9d60774a96e0d2de74648f981e0a4f6b44be2e83a1790aece072f352e73fc174f67270ff1cf623bb3a429e173729a371324daf7d49b4dadc19bed9f1153a1
   languageName: node
   linkType: hard
 
-"@vyriy/html@npm:0.8.6, @vyriy/html@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/html@npm:0.8.6"
-  checksum: 10c0/79025f47063abb9bfe2e5329ef73308b4dcb2134e55b06924ef6e3c1edee306f062d079c48aed56acfe0664117a7379479a8659993ad311a369c701a72843024
+"@vyriy/html@npm:0.8.7, @vyriy/html@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/html@npm:0.8.7"
+  checksum: 10c0/d6e2daf47cea325afbeb3c8bcf0a8ccc502d9ae69110612822daf1a587b90a99db97faa85a9af0c4fffd0a1860e7503f53ffe9093aacd70a30800abb96448b93
   languageName: node
   linkType: hard
 
-"@vyriy/jest-config@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/jest-config@npm:0.8.6"
+"@vyriy/jest-config@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/jest-config@npm:0.8.7"
   dependencies:
     "@jest/globals": "npm:^30.4.1"
     "@swc/core": "npm:^1.15.41"
@@ -5956,93 +5956,93 @@ __metadata:
     jest: "npm:^30.4.2"
     jest-environment-jsdom: "npm:^30.4.1"
     jest-junit: "npm:^17.0.0"
-  checksum: 10c0/aaaecebf882e9e13336a4eac3a7601ab47cc4f70cb0ac8782c48444b72df8f1be69db6169fc2ab091110069fe376f3a34f987155633a199114ee55526e6038bf
+  checksum: 10c0/d862e92b03675d8dcd16039eadf1b7aaa1d6e8553222c4d7bcc8ffa237f7a035a16436bfe7aff7ffd957f9c3ed972ab753ba7189ba75366f445bba262f57b401
   languageName: node
   linkType: hard
 
-"@vyriy/logger@npm:0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/logger@npm:0.8.6"
-  checksum: 10c0/67873df1ba30a9470bca7c0578f6c7c0fce808f53b00c756882b3ede529c69fb41bb6dc0efd651baa19fb018c8a0cd3108b30d13c0d505cce86394f0bce5171f
+"@vyriy/logger@npm:0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/logger@npm:0.8.7"
+  checksum: 10c0/e9ef7b841c2775e4cb6b8e63d514f34b4f275acf29a35ad5e8fdb54236705326adc8464155d183591ea492ca3c504374f4e4d532600130e7f3be6fceb743682f
   languageName: node
   linkType: hard
 
-"@vyriy/path@npm:0.8.6, @vyriy/path@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/path@npm:0.8.6"
-  checksum: 10c0/fe8c6af4ad1bccec9e7177186a02c3676f78f4c4eb73a837a638eed2ed621317bd427409295d8497cfecc97069e53a1d6da3800f109c91d6d0685aaf7c36a925
+"@vyriy/path@npm:0.8.7, @vyriy/path@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/path@npm:0.8.7"
+  checksum: 10c0/ec3431f35db23020ab9e39e619cd730f6a958f788f1ab8249339d25218b3dadee412b7542909ad45ba4534710955d8bcc51b639df127dee5675544333f706770
   languageName: node
   linkType: hard
 
-"@vyriy/pause@npm:0.8.6, @vyriy/pause@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/pause@npm:0.8.6"
-  checksum: 10c0/0135396c56740828fa0adcb460fe91007349ddaacd87da2bcee872ea0643343d2bdbabf0291c3f70507eaa2e471ae1667dc558fa717a690df7b8b90dbac77df6
+"@vyriy/pause@npm:0.8.7, @vyriy/pause@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/pause@npm:0.8.7"
+  checksum: 10c0/390cdbcdb7ba02c6ed5552bb6f103b097e1806f42b5b05a3a6fe48dbefd6c79864edcdaddf71027aec699aa34b98af66d006d4e97b0d6e854945fe29f4f0192c
   languageName: node
   linkType: hard
 
-"@vyriy/prettier-config@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/prettier-config@npm:0.8.6"
+"@vyriy/prettier-config@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/prettier-config@npm:0.8.7"
   dependencies:
     prettier: "npm:^3.8.4"
     prettier-plugin-multiline-arrays: "npm:^4.1.9"
-  checksum: 10c0/78222b886645dfcbd2f3cfec36810ef58d371deb3647ad45c8f847bf76f546934782f3f1ec211ce9524f61a60aec82a27a01310a9062ed9488c616e47cd2f743
+  checksum: 10c0/dc3cda213fc233f7618690363b77edcb35ce945119bcf9a212096ecee71e7edd140cd8faf81cb4a057abb8f89be843045238dd6eefaa914b4cc0efb926725a89
   languageName: node
   linkType: hard
 
-"@vyriy/render@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/render@npm:0.8.6"
+"@vyriy/render@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/render@npm:0.8.7"
   dependencies:
     "@types/react": "npm:^19.2.17"
     "@types/react-dom": "npm:^19.2.3"
     react: "npm:^19.2.7"
     react-dom: "npm:^19.2.7"
-  checksum: 10c0/9317fcfc25266e6fd63535faa7558a5e24825bf1b38ebb1315a0f26b844ba1669c06846c4464b3190bbec597e9bbdc1cb3160b3acb47ee6f1e0631afe32c5dc3
+  checksum: 10c0/12058946299235ae47672594f08210d309e03513ddf0ac420c34d657bde8b4d9760fa363872c514627a36afd297d07e72b9dfcc4249537192ee4173c12708156
   languageName: node
   linkType: hard
 
-"@vyriy/request@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/request@npm:0.8.6"
-  checksum: 10c0/64fd2fc6a771db9a57e703066e66f0cd5a9000dcec0f79061cc9a7f8f30e55e0e7d79fefd30264f1ab33d86375949bf13515858e5eec3478b44fa96f4314e41f
+"@vyriy/request@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/request@npm:0.8.7"
+  checksum: 10c0/8a48f2857d18d25fff758b3a10a330ab1fb0b60782ca459adc6ab9ac4608104b1e7ed2ff8fa71582c14c6c3dc66e92b4c8748d94742b0f2c16c0991d1b2b3953
   languageName: node
   linkType: hard
 
-"@vyriy/router@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/router@npm:0.8.6"
+"@vyriy/router@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/router@npm:0.8.7"
   dependencies:
     "@types/aws-lambda": "npm:^8.10.162"
-    "@vyriy/handler": "npm:0.8.6"
-  checksum: 10c0/0c0179655011846337aef807920e1e11a422ee54da405a945d5e21e43ebee95f73413e86adb8694e4d618f3a908f2272190127b5699ff33ad46d04dc9be938e9
+    "@vyriy/handler": "npm:0.8.7"
+  checksum: 10c0/1676990e0335dd5b57a406bdf34f12354618baeab08b6c292b9d828bcab270ff8077b78dca674beff4e8bcb12753901bd456ae6894541052a8407c0a5036ce1a
   languageName: node
   linkType: hard
 
-"@vyriy/server@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/server@npm:0.8.6"
+"@vyriy/server@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/server@npm:0.8.7"
   dependencies:
     "@types/aws-lambda": "npm:^8.10.162"
-    "@vyriy/env": "npm:0.8.6"
-    "@vyriy/error": "npm:0.8.6"
-    "@vyriy/handler": "npm:0.8.6"
-    "@vyriy/logger": "npm:0.8.6"
-  checksum: 10c0/06885adad0722044028d42b25e9bd904c6670acd0c0286cf0188fcf5ab09fbb2c5e5fef25d741c304a13516793782485d33843e7984584f17da7c480b719f787
+    "@vyriy/env": "npm:0.8.7"
+    "@vyriy/error": "npm:0.8.7"
+    "@vyriy/handler": "npm:0.8.7"
+    "@vyriy/logger": "npm:0.8.7"
+  checksum: 10c0/157e63708f89d503282c78d20b735bc8580de0bfa3a9c4e17d9de9073e32e3d98186ce1378860543ff962fe8033f40575319f5c83ba11af0188cb9fa94131db5
   languageName: node
   linkType: hard
 
-"@vyriy/smoke@npm:0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/smoke@npm:0.8.6"
-  checksum: 10c0/cd96d9b28ae6dc64c609dbdc8e910e0830769ff0e511ac4cb37c16b3006802c398f84da2359fee3f1b56bfb9875c5f4e71b4d7777cf4bbc02cb9f5a0b4f09396
+"@vyriy/smoke@npm:0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/smoke@npm:0.8.7"
+  checksum: 10c0/97d217f9f96515a10f792e8f71431cbf79c3b97f4159d70253bb180ab7ae78805423c81a89643e4d0546c1fb4b30d3cad975f4a96b2f53f95b7a752fd3aea9f6
   languageName: node
   linkType: hard
 
-"@vyriy/storybook-config@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/storybook-config@npm:0.8.6"
+"@vyriy/storybook-config@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/storybook-config@npm:0.8.7"
   dependencies:
     "@mdx-js/react": "npm:^3.1.1"
     "@storybook/addon-a11y": "npm:^10.4.6"
@@ -6051,7 +6051,7 @@ __metadata:
     "@storybook/addon-webpack5-compiler-swc": "npm:^4.0.3"
     "@storybook/react-webpack5": "npm:^10.4.6"
     "@vueless/storybook-dark-mode": "npm:^10.0.8"
-    "@vyriy/webpack-config": "npm:0.8.6"
+    "@vyriy/webpack-config": "npm:0.8.7"
     css-loader: "npm:^7.1.4"
     mermaid: "npm:^11.15.0"
     react: "npm:^19.2.7"
@@ -6064,31 +6064,31 @@ __metadata:
     style-loader: "npm:^4.0.0"
     typescript: "npm:^6.0.3"
     webpack: "npm:^5.107.2"
-  checksum: 10c0/b4a8e10974971b4973aa9cec05aa2d0318ce0d604b9e49da06e0b4d2659fdf67a52386f0e798b3cc4789d13c3100bebf31403905f3bbfb2da72286685042d4a4
+  checksum: 10c0/3fe797443bca8702020679b414b7852221ad085b930733b443fe90fb53abbf669789180da319e63c326cc78503e7c04996459d3117bd30c7ff0a993439c7bf9e
   languageName: node
   linkType: hard
 
-"@vyriy/timeout@npm:0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/timeout@npm:0.8.6"
+"@vyriy/timeout@npm:0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/timeout@npm:0.8.7"
   dependencies:
-    "@vyriy/pause": "npm:0.8.6"
-  checksum: 10c0/d28cdfa8bfb68366b24069686ddde32c0d9720e150dae8f4f606fdd2fde9e3365c072d997f82efc7e3caee6c631146ea1c4fbdbd4c8489576545e7f2a70e8a95
+    "@vyriy/pause": "npm:0.8.7"
+  checksum: 10c0/51892034fcdde35dd86a6b425c801a3ef895d8bb1b4624d832573f5154f8bdf97f7a02cddfa1ce808ee0ce8dcba8c44eca4d5f4f3945bb85af866ce8947119d6
   languageName: node
   linkType: hard
 
-"@vyriy/typescript-config@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/typescript-config@npm:0.8.6"
+"@vyriy/typescript-config@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/typescript-config@npm:0.8.7"
   dependencies:
     typescript: "npm:^6.0.3"
-  checksum: 10c0/95d8775f2efb79b05ef01727c83cc7fef94737c71ed681d3722f439122d1dd2759bf0765a64ce54661d38e927fa474a6cbecad2a0deed71e658dd94e3a58ef23
+  checksum: 10c0/1e50d9ec95f7fed0a0bf55848b16d67589d04f157004535dca8a33e14c2960b8f0e9c2482d519913897f1f4d7a78e016cf4305438d7dbe0a34d6028b38e9c6d7
   languageName: node
   linkType: hard
 
-"@vyriy/webpack-config@npm:0.8.6, @vyriy/webpack-config@npm:^0.8.6":
-  version: 0.8.6
-  resolution: "@vyriy/webpack-config@npm:0.8.6"
+"@vyriy/webpack-config@npm:0.8.7, @vyriy/webpack-config@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "@vyriy/webpack-config@npm:0.8.7"
   dependencies:
     "@babel/core": "npm:^7.29.7"
     "@babel/plugin-transform-runtime": "npm:^7.29.7"
@@ -6098,9 +6098,9 @@ __metadata:
     "@babel/register": "npm:^7.29.7"
     "@babel/runtime": "npm:^7.29.7"
     "@pmmmwh/react-refresh-webpack-plugin": "npm:^0.6.2"
-    "@vyriy/env": "npm:0.8.6"
-    "@vyriy/html": "npm:0.8.6"
-    "@vyriy/path": "npm:0.8.6"
+    "@vyriy/env": "npm:0.8.7"
+    "@vyriy/html": "npm:0.8.7"
+    "@vyriy/path": "npm:0.8.7"
     babel-loader: "npm:^10.1.1"
     css-loader: "npm:^7.1.4"
     cssnano: "npm:^8.0.2"
@@ -6118,7 +6118,7 @@ __metadata:
     webpack: "npm:^5.107.2"
     webpack-cli: "npm:^7.0.3"
     webpack-dev-server: "npm:^5.2.5"
-  checksum: 10c0/8a301c89887976a14ce7aaedceb669c54f9cc49b3e8f34435153932d8b8c84fcb960bf67e71bdc63ee8b6fcda1887ee7f5ddb7e8908a6c3b3c07083fab8a167f
+  checksum: 10c0/26ba01f084f27afe531d62ab8b03fcef87d27379d998e3799126eff299aca7af17651d14367568110941eb2eee836202039242d3dee4c0e5ab3df1eb8bcdeac9
   languageName: node
   linkType: hard
 
@@ -6137,8 +6137,8 @@ __metadata:
     "@p/ui": "workspace:*"
     "@types/react": "npm:^19.2.17"
     "@types/react-dom": "npm:^19.2.3"
-    "@vyriy/hoc": "npm:^0.8.6"
-    "@vyriy/render": "npm:^0.8.6"
+    "@vyriy/hoc": "npm:^0.8.7"
+    "@vyriy/render": "npm:^0.8.7"
     react: "npm:^19.2.7"
     react-dom: "npm:^19.2.7"
   languageName: unknown
@@ -11569,22 +11569,22 @@ __metadata:
     "@temporalio/activity": "npm:^1.18.1"
     "@temporalio/worker": "npm:^1.18.1"
     "@temporalio/workflow": "npm:^1.18.1"
-    "@vyriy/browserslist-config": "npm:^0.8.6"
-    "@vyriy/eslint-config": "npm:^0.8.6"
-    "@vyriy/handler": "npm:^0.8.6"
-    "@vyriy/hoc": "npm:^0.8.6"
-    "@vyriy/html": "npm:^0.8.6"
-    "@vyriy/jest-config": "npm:^0.8.6"
-    "@vyriy/path": "npm:^0.8.6"
-    "@vyriy/pause": "npm:^0.8.6"
-    "@vyriy/prettier-config": "npm:^0.8.6"
-    "@vyriy/render": "npm:^0.8.6"
-    "@vyriy/request": "npm:^0.8.6"
-    "@vyriy/router": "npm:^0.8.6"
-    "@vyriy/server": "npm:^0.8.6"
-    "@vyriy/storybook-config": "npm:^0.8.6"
-    "@vyriy/typescript-config": "npm:^0.8.6"
-    "@vyriy/webpack-config": "npm:^0.8.6"
+    "@vyriy/browserslist-config": "npm:^0.8.7"
+    "@vyriy/eslint-config": "npm:^0.8.7"
+    "@vyriy/handler": "npm:^0.8.7"
+    "@vyriy/hoc": "npm:^0.8.7"
+    "@vyriy/html": "npm:^0.8.7"
+    "@vyriy/jest-config": "npm:^0.8.7"
+    "@vyriy/path": "npm:^0.8.7"
+    "@vyriy/pause": "npm:^0.8.7"
+    "@vyriy/prettier-config": "npm:^0.8.7"
+    "@vyriy/render": "npm:^0.8.7"
+    "@vyriy/request": "npm:^0.8.7"
+    "@vyriy/router": "npm:^0.8.7"
+    "@vyriy/server": "npm:^0.8.7"
+    "@vyriy/storybook-config": "npm:^0.8.7"
+    "@vyriy/typescript-config": "npm:^0.8.7"
+    "@vyriy/webpack-config": "npm:^0.8.7"
     cross-env: "npm:^10.1.0"
     eslint: "npm:^10.5.0"
     husky: "npm:^9.1.7"
