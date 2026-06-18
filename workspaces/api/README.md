@@ -13,6 +13,9 @@ OpenAPI document live in `@p/api` — this workspace only owns the routing.
 | ------ | -------------------------------------------- | ---------------------------------------------- |
 | `GET`  | `/`                                          | Serves the Scalar API reference UI.            |
 | `GET`  | `/openapi.json`                              | Returns the OpenAPI 3.0 document for the API.  |
+| `POST` | `/runs`                                      | Starts an assignment-style demo run.           |
+| `GET`  | `/runs/:runId`                               | Returns a demo run state.                      |
+| `GET`  | `/runs/:runId/stream`                        | Returns SSE-formatted status and trace events. |
 | `GET`  | `/api/tenants/:tenantId/runs`                | Lists the runs for a tenant.                   |
 | `POST` | `/api/tenants/:tenantId/runs`                | Starts a Temporal-backed run for a tenant.     |
 | `GET`  | `/api/tenants/:tenantId/runs/:runId`         | Returns a single tenant run state.             |
@@ -42,6 +45,7 @@ After the server starts, open:
 - `http://localhost:4000/` for the API reference UI.
 - `http://localhost:4000/openapi.json` for the raw OpenAPI document.
 - `http://localhost:4000/healthcheck` for the health check.
+- `http://localhost:4000/runs/<runId>/stream` for demo SSE status and traces.
 - `http://localhost:4000/api/tenants/tenant-a/runs` for tenant runs.
 
 ## Validation

@@ -41,9 +41,27 @@ services:
     environment:
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_TASK_QUEUE: agent-runs
+      SANDBOX_RUNNER: docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp:/tmp
     depends_on:
+      sandbox-image:
+        condition: service_completed_successfully
       temporal:
         condition: service_started
+    networks:
+      - runtime
+
+  sandbox-image:
+    build:
+      context: .
+      dockerfile: workspaces/sandbox/Dockerfile
+    image: agent-sandbox:local
+    command:
+      - node
+      - -e
+      - process.exit(0)
     networks:
       - runtime
 

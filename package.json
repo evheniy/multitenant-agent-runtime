@@ -32,6 +32,7 @@
     "lint:eslint": "eslint .",
     "test:jest": "jest",
     "build:api": "rimraf dist && sh workspaces/api/bin/build.sh",
+    "build:sandbox": "sh workspaces/sandbox/bin/build.sh",
     "build:worker": "rimraf dist/worker && sh workspaces/worker/bin/build.sh",
     "build:ui": "sh workspaces/ui/bin/build.sh",
     "build:storybook": "cross-env STORYBOOK_DISABLE_TELEMETRY=1 storybook build --quiet --disable-telemetry",

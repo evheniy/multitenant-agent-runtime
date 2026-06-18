@@ -21,6 +21,29 @@ const createTenantRunMock = jest.fn(
       }),
     }),
 );
+const createRunMock = jest.fn(
+  (body: string | null): Promise<HandlerResult> =>
+    Promise.resolve({
+      body: JSON.stringify({
+        body,
+        runId: 'run-a',
+        workflowId: 'demo:run-a',
+        status: 'started',
+      }),
+    }),
+);
+const getRunMock = jest.fn(
+  (runId: string): Promise<HandlerResult> => Promise.resolve({ body: JSON.stringify({ runId }) }),
+);
+const streamRunMock = jest.fn(
+  (runId: string): Promise<HandlerResult> =>
+    Promise.resolve({
+      body: `event: status\ndata: ${JSON.stringify({ runId })}\n\n`,
+      headers: {
+        'content-type': 'text/event-stream',
+      },
+    }),
+);
 const getTenantRunMock = jest.fn(
   (tenantId: string, runId: string): Promise<HandlerResult> =>
     Promise.resolve({ body: JSON.stringify({ tenantId, runId }) }),
@@ -38,6 +61,9 @@ const openApiDocumentMock = jest.fn(
     Promise.resolve({
       body: JSON.stringify({
         paths: {
+          '/runs': {},
+          '/runs/{runId}': {},
+          '/runs/{runId}/stream': {},
           '/api/tenants/{tenantId}/runs': {},
           '/api/tenants/{tenantId}/runs/{runId}': {},
           '/api/tenants/{tenantId}/runs/{runId}/approve': {},
@@ -77,12 +103,15 @@ jest.mock('@vyriy/server', () => ({
 
 jest.mock('@p/api', () => ({
   approveTenantRun: approveTenantRunMock,
+  createRun: createRunMock,
   createTenantRun: createTenantRunMock,
+  getRun: getRunMock,
   getTenantRun: getTenantRunMock,
   listTenantRuns: listTenantRunsMock,
   openApiDocument: openApiDocumentMock,
   rejectTenantRun: rejectTenantRunMock,
   scalarPage: scalarPageMock,
+  streamRun: streamRunMock,
 }));
 
 describe('workspaces/api/index.ts', () => {
@@ -127,6 +156,9 @@ describe('workspaces/api/index.ts', () => {
     };
 
     expect(Object.keys(openApiDocument.paths)).toEqual([
+      '/runs',
+      '/runs/{runId}',
+      '/runs/{runId}/stream',
       '/api/tenants/{tenantId}/runs',
       '/api/tenants/{tenantId}/runs/{runId}',
       '/api/tenants/{tenantId}/runs/{runId}/approve',
@@ -134,6 +166,35 @@ describe('workspaces/api/index.ts', () => {
     ]);
     expect(Object.keys(openApiDocument.components.schemas)).toEqual(['Run', 'RunList']);
     expect(Object.keys(openApiDocument.components.parameters)).toEqual(['TenantId', 'RunId']);
+
+    await expect(handler(getEvent('/runs', 'POST', JSON.stringify({ input: 'Analyze this task' })))).resolves.toEqual({
+      body: JSON.stringify({
+        body: JSON.stringify({ input: 'Analyze this task' }),
+        runId: 'run-a',
+        workflowId: 'demo:run-a',
+        status: 'started',
+      }),
+      statusCode: 200,
+    });
+    expect(createRunMock).toHaveBeenCalledWith(JSON.stringify({ input: 'Analyze this task' }));
+
+    await handler(getEvent('/runs', 'POST'));
+    expect(createRunMock).toHaveBeenCalledWith(null);
+
+    await expect(handler(getEvent('/runs/run-a'))).resolves.toEqual({
+      body: JSON.stringify({ runId: 'run-a' }),
+      statusCode: 200,
+    });
+    expect(getRunMock).toHaveBeenCalledWith('run-a');
+
+    await expect(handler(getEvent('/runs/run-a/stream'))).resolves.toEqual({
+      body: 'event: status\ndata: {"runId":"run-a"}\n\n',
+      headers: {
+        'content-type': 'text/event-stream',
+      },
+      statusCode: 200,
+    });
+    expect(streamRunMock).toHaveBeenCalledWith('run-a');
 
     const docsResponse = await handler(getEvent('/'));
 

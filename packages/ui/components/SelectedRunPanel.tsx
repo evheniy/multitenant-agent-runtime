@@ -1,8 +1,34 @@
 import { formatEventTime } from '../formatEventTime.js';
 import { colors, buttonBase, errorStyle, panel, primaryButton } from '../styles.js';
 import { StatusBadge } from '../StatusBadge.js';
-import type { AgentRun, RunDecision } from '../types.js';
+import type { AgentRun, AgentRunResult, RunDecision } from '../types.js';
 import { Spinner } from './Spinner.js';
+
+const textBlock = { whiteSpace: 'pre-wrap' as const, color: colors.muted, margin: 0 };
+const subHeading = { margin: '0.5rem 0 0.25rem' };
+
+/** Renders one labelled section of a structured run result, skipping empty values. */
+const ResultField = ({ label, value }: { label: string; value: unknown }) => {
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+
+  return (
+    <>
+      <h4 style={subHeading}>{label}</h4>
+      <pre style={textBlock}>{typeof value === 'string' ? value : JSON.stringify(value, null, 2)}</pre>
+    </>
+  );
+};
+
+/** Renders the finalizer's structured result as labelled per-field blocks. */
+const ResultDetails = ({ result }: { result: AgentRunResult }) => (
+  <div>
+    <ResultField label="Plan" value={result.plan} />
+    <ResultField label="Worker output" value={result.worker} />
+    <ResultField label="Review" value={result.review} />
+  </div>
+);
 
 export type SelectedRunPanelProps = {
   selectedRun: AgentRun | null;
@@ -64,7 +90,11 @@ export const SelectedRunPanel = ({
           {selectedRun.result ? (
             <>
               <h3>Result</h3>
-              <p style={{ whiteSpace: 'pre-wrap', color: colors.muted }}>{selectedRun.result}</p>
+              {typeof selectedRun.result === 'string' ? (
+                <p style={{ whiteSpace: 'pre-wrap', color: colors.muted }}>{selectedRun.result}</p>
+              ) : (
+                <ResultDetails result={selectedRun.result} />
+              )}
             </>
           ) : null}
 

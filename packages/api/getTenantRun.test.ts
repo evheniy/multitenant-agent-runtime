@@ -51,7 +51,17 @@ describe('packages/api/getTenantRun.ts', () => {
     registerTenantRun({ ...run, workflowId: 'tenant-a:run-a' });
 
     await expect(getTenantRun('tenant-a', 'run-a', { temporal })).resolves.toEqual({
-      body: JSON.stringify(run),
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runId: 'run-a',
+        task: 'Prepare customer report',
+        workflowId: 'tenant-a:run-a',
+        status: 'waiting_approval',
+        draft: 'draft-a',
+        events: [],
+        createdAt: '2026-06-16T00:00:00.000Z',
+        updatedAt: '2026-06-16T00:00:01.000Z',
+      }),
     });
   });
 
@@ -60,7 +70,17 @@ describe('packages/api/getTenantRun.ts', () => {
     registerTenantRun({ ...run, workflowId: 'tenant-a:run-a' });
 
     await expect(getTenantRun('tenant-a', 'run-a', { temporal })).resolves.toEqual({
-      body: JSON.stringify(run),
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runId: 'run-a',
+        task: 'Prepare customer report',
+        workflowId: 'tenant-a:run-a',
+        status: 'waiting_approval',
+        draft: 'draft-a',
+        events: [],
+        createdAt: '2026-06-16T00:00:00.000Z',
+        updatedAt: '2026-06-16T00:00:01.000Z',
+      }),
     });
   });
 });

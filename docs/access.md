@@ -7,6 +7,8 @@ This document describes local service URLs and demo credentials for the PoC envi
 - App UI: http://localhost:3000
 - API: http://localhost:4000
 - API health: http://localhost:4000/healthcheck
+- Demo run API: http://localhost:4000/runs
+- Demo run SSE: http://localhost:4000/runs/<runId>/stream
 - Temporal UI: http://localhost:8233
 - Storybook: http://localhost:6006
 - pgAdmin: http://localhost:5050
@@ -59,6 +61,20 @@ this service address instead of `localhost`.
 Temporal UI is available in the browser at:
 
 - http://localhost:8233
+
+## Sandbox
+
+Docker Compose builds the local sandbox image from:
+
+- `workspaces/sandbox/Dockerfile`
+
+and tags it as:
+
+- `agent-sandbox:local`
+
+The trusted worker container launches sibling sandbox containers through the
+mounted Docker socket. The sandbox containers run with `--network none` and the
+hardening flags documented in [Isolation Layer](./isolation.md).
 
 ## Notes
 

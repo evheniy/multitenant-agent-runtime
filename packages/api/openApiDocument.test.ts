@@ -27,6 +27,9 @@ describe('packages/api/openApiDocument.ts', () => {
       }),
     );
     expect(Object.keys(document.paths)).toEqual([
+      '/runs',
+      '/runs/{runId}',
+      '/runs/{runId}/stream',
       '/api/tenants/{tenantId}/runs',
       '/api/tenants/{tenantId}/runs/{runId}',
       '/api/tenants/{tenantId}/runs/{runId}/approve',
@@ -36,7 +39,9 @@ describe('packages/api/openApiDocument.ts', () => {
       'Acknowledgement',
       'AgentRunEvent',
       'CreateRunRequest',
+      'DemoCreateRunResponse',
       'CreateRunResponse',
+      'TraceEvent',
       'Run',
       'RunList',
     ]);

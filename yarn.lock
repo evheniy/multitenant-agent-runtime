@@ -6130,6 +6130,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@w/sandbox@workspace:workspaces/sandbox":
+  version: 0.0.0-use.local
+  resolution: "@w/sandbox@workspace:workspaces/sandbox"
+  languageName: unknown
+  linkType: soft
+
 "@w/ui@workspace:workspaces/ui":
   version: 0.0.0-use.local
   resolution: "@w/ui@workspace:workspaces/ui"

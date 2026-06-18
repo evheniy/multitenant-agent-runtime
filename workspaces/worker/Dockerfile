@@ -11,13 +11,15 @@ FROM node:24-slim AS runtime
 WORKDIR /app
 COPY --chown=node:node --from=build /app/dist/worker .
 
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends docker.io \
+  && rm -rf /var/lib/apt/lists/*
+
 ENV NODE_ENV=production
 ENV TEMPORAL_ADDRESS=temporal:7233
 ENV TEMPORAL_TASK_QUEUE=agent-runs
 ENV TEMPORAL_NAMESPACE=default
 ENV TEMPORAL_WORKFLOWS_PATH=/app/workflows.js
-
-USER node
 
 # The worker has no HTTP server, so health is measured by whether the Temporal
 # frontend it depends on is reachable over TCP at TEMPORAL_ADDRESS.

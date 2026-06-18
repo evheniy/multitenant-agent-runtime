@@ -41,7 +41,9 @@ then selects the new run immediately, shows it optimistically, and polls
 status (`completed`, `rejected`, `failed`).
 
 The selected run panel shows the tenant, run id, task, a status badge, the draft,
-the result, and the ordered event log.
+the result, and the ordered event log. The draft is produced by the
+Temporal-backed planner, sandbox worker, and reviewer steps; the browser does not
+execute untrusted work.
 
 ## Human-in-the-loop approval
 

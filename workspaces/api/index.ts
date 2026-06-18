@@ -7,6 +7,20 @@ import * as handlers from '@p/api';
 
 const router = createRouter();
 
+router.post('/runs', async ({ body }) => handlers.createRun(body ?? null));
+
+router.get('/runs/:runId', async ({ pathParameters }) => {
+  const { runId } = pathParameters as { runId: string };
+
+  return handlers.getRun(runId);
+});
+
+router.get('/runs/:runId/stream', async ({ pathParameters }) => {
+  const { runId } = pathParameters as { runId: string };
+
+  return handlers.streamRun(runId);
+});
+
 router.get('/api/tenants/:tenantId/runs', async ({ pathParameters }) => {
   const { tenantId } = pathParameters as { tenantId: string };
 

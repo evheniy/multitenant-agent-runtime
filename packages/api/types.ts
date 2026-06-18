@@ -7,15 +7,37 @@ export type AgentRunEvent = {
   message: string;
 };
 
+/** Langfuse-style trace event emitted by workflow steps. */
+export type TraceEvent = {
+  traceId: string;
+  observationId: string;
+  parentObservationId?: string;
+  runId: string;
+  workflowId: string;
+  stepId: string;
+  name: string;
+  type: 'span' | 'generation' | 'event';
+  status: 'started' | 'success' | 'error' | 'timeout';
+  input?: unknown;
+  output?: unknown;
+  metadata?: Record<string, unknown>;
+  startedAt: string;
+  endedAt?: string;
+};
+
 /** A single tenant run. */
 export type Run = {
   tenantId: string;
   runId: string;
   task: string;
+  workflowId?: string;
   status: AgentRunStatus;
+  currentStep?: string;
   draft?: string;
-  result?: string;
+  review?: string;
+  result?: unknown;
   events: AgentRunEvent[];
+  traces?: TraceEvent[];
   createdAt: string;
   updatedAt: string;
 };
@@ -25,7 +47,7 @@ export type CreateRunResponse = {
   tenantId: string;
   runId: string;
   workflowId: string;
-  status: 'running';
+  status: 'running' | 'started';
 };
 
 /** The list of runs for a tenant. */
@@ -50,6 +72,7 @@ export type AgentRunInput = {
   tenantId: string;
   runId: string;
   task: string;
+  agents?: string[];
 };
 
 /** Identifier of a started workflow. */
@@ -88,11 +111,20 @@ export type CreateTenantRun = (
   options?: HandlerOptions,
 ) => Promise<HandlerResult>;
 
+/** `POST /runs` — starts a run for the demo tenant from `{ input, agents }`. */
+export type CreateRun = (body: string | null, options?: HandlerOptions) => Promise<HandlerResult>;
+
 /**
  * `GET /api/tenants/:tenantId/runs/:runId` — returns one run, or `404` when the
  * run is unknown for the tenant.
  */
 export type GetTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
+
+/** `GET /runs/:runId` — returns one run by run id across the demo registry. */
+export type GetRun = (runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
+
+/** `GET /runs/:runId/stream` — returns a Server-Sent Events status snapshot. */
+export type StreamRun = (runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
 
 /**
  * `POST /api/tenants/:tenantId/runs/:runId/approve` — approves a waiting run, or

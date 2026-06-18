@@ -27,6 +27,19 @@ export const listRegisteredTenantRuns = (tenantId: string): RegisteredRun[] => [
   ...(runsByTenant.get(tenantId)?.values() ?? []),
 ];
 
+/** Returns a registered run by id across all tenants, or `undefined` if unknown. */
+export const getRegisteredRun = (runId: string): RegisteredRun | undefined => {
+  for (const tenantRuns of runsByTenant.values()) {
+    const run = tenantRuns.get(runId);
+
+    if (run) {
+      return run;
+    }
+  }
+
+  return undefined;
+};
+
 /** Clears the entire registry. Primarily a test helper. */
 export const clearRunRegistry = (): void => {
   runsByTenant.clear();
