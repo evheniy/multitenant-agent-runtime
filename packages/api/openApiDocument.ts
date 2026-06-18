@@ -4,13 +4,29 @@ const runExample = {
   tenantId: 'tenant-a',
   runId: '2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
   task: 'Prepare customer report',
+  workflowId: 'tenant-a:2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
   status: 'waiting_approval',
+  currentStep: 'reviewer',
   draft:
     'Draft result for tenant "tenant-a" run "2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1" task "Prepare customer report".',
   events: [
     {
       at: '2026-06-16T00:00:00.000Z',
       message: 'Run created',
+    },
+  ],
+  traces: [
+    {
+      traceId: 'trace-2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+      observationId: 'worker-success',
+      runId: '2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+      workflowId: 'tenant-a:2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+      stepId: 'worker',
+      name: 'worker.execute',
+      type: 'generation',
+      status: 'success',
+      startedAt: '2026-06-16T00:00:00.000Z',
+      endedAt: '2026-06-16T00:00:01.000Z',
     },
   ],
   createdAt: '2026-06-16T00:00:00.000Z',
@@ -37,6 +53,91 @@ export const openApiDocument: OpenApiDocument = async () => {
         },
       ],
       paths: {
+        '/runs': {
+          post: {
+            summary: 'Create a demo run',
+            operationId: 'createRun',
+            requestBody: {
+              required: true,
+              content: {
+                'application/json': {
+                  schema: {
+                    $ref: '#/components/schemas/CreateRunRequest',
+                  },
+                  example: {
+                    input: 'Analyze this task',
+                    agents: ['planner', 'worker', 'reviewer'],
+                  },
+                },
+              },
+            },
+            responses: {
+              '200': {
+                description: 'The started run',
+                content: {
+                  'application/json': {
+                    schema: {
+                      $ref: '#/components/schemas/DemoCreateRunResponse',
+                    },
+                    example: {
+                      runId: '2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+                      workflowId: 'demo:2f8f5a60-9a2e-4e25-b4df-1448b5f6f1d1',
+                      status: 'started',
+                    },
+                  },
+                },
+              },
+              '400': {
+                description: 'Invalid request body',
+              },
+            },
+          },
+        },
+        '/runs/{runId}': {
+          parameters: [{ $ref: '#/components/parameters/RunId' }],
+          get: {
+            summary: 'Get a demo run',
+            operationId: 'getRun',
+            responses: {
+              '200': {
+                description: 'The requested run',
+                content: {
+                  'application/json': {
+                    schema: {
+                      $ref: '#/components/schemas/Run',
+                    },
+                    example: runExample,
+                  },
+                },
+              },
+              '404': {
+                description: 'Run not found',
+              },
+            },
+          },
+        },
+        '/runs/{runId}/stream': {
+          parameters: [{ $ref: '#/components/parameters/RunId' }],
+          get: {
+            summary: 'Stream demo run status and trace events',
+            operationId: 'streamRun',
+            responses: {
+              '200': {
+                description: 'Server-Sent Events stream',
+                content: {
+                  'text/event-stream': {
+                    schema: {
+                      type: 'string',
+                    },
+                  },
+                },
+              },
+              '404': {
+                description: 'Run not found',
+              },
+            },
+          },
+        },
         '/api/tenants/{tenantId}/runs': {
           parameters: [{ $ref: '#/components/parameters/TenantId' }],
           get: {
@@ -229,11 +330,45 @@ export const openApiDocument: OpenApiDocument = async () => {
           },
           CreateRunRequest: {
             type: 'object',
-            required: ['task'],
             properties: {
               task: {
                 type: 'string',
                 minLength: 1,
+              },
+              input: {
+                type: 'string',
+                minLength: 1,
+              },
+              agents: {
+                type: 'array',
+                items: {
+                  type: 'string',
+                },
+              },
+            },
+            anyOf: [
+              { required: ['task'] },
+              { required: ['input'] },
+            ],
+          },
+          DemoCreateRunResponse: {
+            type: 'object',
+            required: [
+              'runId',
+              'workflowId',
+              'status',
+            ],
+            properties: {
+              runId: {
+                type: 'string',
+                format: 'uuid',
+              },
+              workflowId: {
+                type: 'string',
+              },
+              status: {
+                type: 'string',
+                enum: ['started'],
               },
             },
           },
@@ -258,7 +393,73 @@ export const openApiDocument: OpenApiDocument = async () => {
               },
               status: {
                 type: 'string',
-                enum: ['running'],
+                enum: [
+                  'running',
+                  'started',
+                ],
+              },
+            },
+          },
+          TraceEvent: {
+            type: 'object',
+            required: [
+              'traceId',
+              'observationId',
+              'runId',
+              'workflowId',
+              'stepId',
+              'name',
+              'type',
+              'status',
+              'startedAt',
+            ],
+            properties: {
+              traceId: {
+                type: 'string',
+              },
+              observationId: {
+                type: 'string',
+              },
+              parentObservationId: {
+                type: 'string',
+              },
+              runId: {
+                type: 'string',
+              },
+              workflowId: {
+                type: 'string',
+              },
+              stepId: {
+                type: 'string',
+              },
+              name: {
+                type: 'string',
+              },
+              type: {
+                type: 'string',
+                enum: ['span', 'generation', 'event'],
+              },
+              status: {
+                type: 'string',
+                enum: [
+                  'started',
+                  'success',
+                  'error',
+                  'timeout',
+                ],
+              },
+              input: {},
+              output: {},
+              metadata: {
+                type: 'object',
+              },
+              startedAt: {
+                type: 'string',
+                format: 'date-time',
+              },
+              endedAt: {
+                type: 'string',
+                format: 'date-time',
               },
             },
           },
@@ -268,6 +469,7 @@ export const openApiDocument: OpenApiDocument = async () => {
               'tenantId',
               'runId',
               'task',
+              'workflowId',
               'status',
               'events',
               'createdAt',
@@ -285,6 +487,12 @@ export const openApiDocument: OpenApiDocument = async () => {
               task: {
                 type: 'string',
               },
+              workflowId: {
+                type: 'string',
+              },
+              currentStep: {
+                type: 'string',
+              },
               status: {
                 type: 'string',
                 enum: [
@@ -299,12 +507,18 @@ export const openApiDocument: OpenApiDocument = async () => {
                 type: 'string',
               },
               result: {
-                type: 'string',
+                nullable: true,
               },
               events: {
                 type: 'array',
                 items: {
                   $ref: '#/components/schemas/AgentRunEvent',
+                },
+              },
+              traces: {
+                type: 'array',
+                items: {
+                  $ref: '#/components/schemas/TraceEvent',
                 },
               },
               createdAt: {

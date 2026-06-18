@@ -58,12 +58,12 @@ The Compose service sets `TEMPORAL_ADDRESS=temporal:7233` and
 
 ## Current Flow
 
-The worker registers `agentRunWorkflow`, `placeholderWorkflow`, and all activity
-implementations exported by `@p/worker`. `agentRunWorkflow` calls the mock
-`runAgentTask` activity, waits for approve/reject signals, and exposes current
-state through `getRunStateQuery`.
+The worker registers `agentRunWorkflow`, `placeholderWorkflow`, and the activity
+implementations exported by `@p/worker`. `agentRunWorkflow` calls planner,
+sandbox worker, reviewer, and finalizer activities, waits for approve/reject
+signals before finalizing, and exposes current state and trace events through
+`getRunStateQuery`.
 
 ## Next steps
 
-- Call an isolated agent runner through activities.
 - Persist run state outside the in-memory API registry.

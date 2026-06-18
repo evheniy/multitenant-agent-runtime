@@ -1,10 +1,27 @@
 import type { NativeConnection, WorkerOptions } from '@temporalio/worker';
 
-import * as activities from './activities.js';
+import {
+  executeSandboxedAgentStep,
+  finalizeAgentRun,
+  placeholderActivity,
+  planAgentTask,
+  reviewAgentResult,
+  runAgentTask,
+} from './activities.js';
 import type { WorkerEnvironment } from './types.js';
 
 /** The activity implementations registered with the worker. */
-export type ActivityImplementations = typeof activities;
+export const activityImplementations = {
+  executeSandboxedAgentStep,
+  finalizeAgentRun,
+  placeholderActivity,
+  planAgentTask,
+  reviewAgentResult,
+  runAgentTask,
+};
+
+/** The activity implementations registered with the worker. */
+export type ActivityImplementations = typeof activityImplementations;
 
 export type CreateWorkerOptions = (params: {
   connection: NativeConnection;
@@ -21,11 +38,11 @@ export const createWorkerOptions: CreateWorkerOptions = ({
   connection,
   environment,
   workflowsPath,
-  activityImplementations = activities,
+  activityImplementations: implementations = activityImplementations,
 }) => ({
   connection,
   namespace: environment.namespace,
   taskQueue: environment.taskQueue,
   workflowsPath,
-  activities: activityImplementations,
+  activities: implementations,
 });

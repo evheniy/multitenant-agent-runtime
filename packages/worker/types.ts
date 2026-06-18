@@ -23,10 +23,29 @@ export type AgentRunInput = {
   tenantId: string;
   runId: string;
   task: string;
+  agents?: string[];
 };
 
 /** Lifecycle status of a tenant agent run. */
 export type AgentRunStatus = 'running' | 'waiting_approval' | 'completed' | 'rejected' | 'failed';
+
+/** Langfuse-style trace event emitted by workflow steps. */
+export type TraceEvent = {
+  traceId: string;
+  observationId: string;
+  parentObservationId?: string;
+  runId: string;
+  workflowId: string;
+  stepId: string;
+  name: string;
+  type: 'span' | 'generation' | 'event';
+  status: 'started' | 'success' | 'error' | 'timeout';
+  input?: unknown;
+  output?: unknown;
+  metadata?: Record<string, unknown>;
+  startedAt: string;
+  endedAt?: string;
+};
 
 /** A single timestamped event in a run's timeline. */
 export type AgentRunEvent = {
@@ -39,16 +58,65 @@ export type AgentRunState = {
   tenantId: string;
   runId: string;
   task: string;
+  workflowId: string;
   status: AgentRunStatus;
+  currentStep: string;
   draft?: string;
-  result?: string;
+  review?: string;
+  result?: unknown;
   events: AgentRunEvent[];
+  traces: TraceEvent[];
   createdAt: string;
   updatedAt: string;
 };
 
-/** Mock agent task activity contract. */
+/** Legacy mock agent task activity contract retained for compatibility. */
 export type RunAgentTask = (input: AgentRunInput) => Promise<{ draft: string }>;
+
+/** Trusted planner activity contract. */
+export type PlanAgentTask = (input: AgentRunInput) => Promise<{ plan: string; agents: string[] }>;
+
+export type SandboxExecutionInput = {
+  runId: string;
+  tenantId?: string;
+  stepId: string;
+  input: unknown;
+  timeoutMs?: number;
+};
+
+export type SandboxExecutionResult = {
+  stepId: string;
+  status: 'success' | 'error' | 'timeout';
+  output?: unknown;
+  error?: string;
+  startedAt: string;
+  endedAt: string;
+};
+
+export interface SandboxRunner {
+  execute(input: SandboxExecutionInput): Promise<SandboxExecutionResult>;
+}
+
+/** Untrusted worker-step activity contract. */
+export type ExecuteSandboxedAgentStep = (input: SandboxExecutionInput) => Promise<SandboxExecutionResult>;
+
+/** Trusted reviewer/evaluator activity contract. */
+export type ReviewAgentResult = (input: {
+  tenantId: string;
+  runId: string;
+  task: string;
+  sandboxResult: SandboxExecutionResult;
+}) => Promise<{ review: string; accepted: boolean }>;
+
+/** Trusted finalizer activity contract. */
+export type FinalizeAgentRun = (input: {
+  tenantId: string;
+  runId: string;
+  task: string;
+  plan: string;
+  sandboxResult: SandboxExecutionResult;
+  review: string;
+}) => Promise<{ result: unknown }>;
 
 /** Tenant agent run workflow contract. */
 export type AgentRunWorkflow = (input: AgentRunInput) => Promise<AgentRunState>;

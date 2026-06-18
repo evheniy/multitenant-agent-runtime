@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { createTenantRun } from './createTenantRun.js';
+import { createRun, createTenantRun } from './createTenantRun.js';
 import { clearRunRegistry, getRegisteredTenantRun } from './runRegistry.js';
 import type { TenantRunTemporal } from './types.js';
 
@@ -51,6 +51,50 @@ describe('packages/api/createTenantRun.ts', () => {
     );
   });
 
+  it('accepts assignment-style input and agent names', async () => {
+    await createTenantRun('tenant-a', JSON.stringify({ input: 'Analyze this task', agents: ['planner', 'worker'] }), {
+      randomUUID: () => 'run-a',
+      temporal,
+    });
+
+    expect(temporal.startRun).toHaveBeenCalledWith({
+      tenantId: 'tenant-a',
+      runId: 'run-a',
+      task: 'Analyze this task',
+      agents: ['planner', 'worker'],
+    });
+  });
+
+  it('starts a demo run through POST /runs response shape', async () => {
+    await expect(
+      createRun(JSON.stringify({ input: 'Analyze this task', agents: ['planner', 'worker', 'reviewer'] }), {
+        randomUUID: () => 'run-a',
+        temporal,
+      }),
+    ).resolves.toEqual({
+      body: JSON.stringify({
+        runId: 'run-a',
+        workflowId: 'demo:run-a',
+        status: 'started',
+      }),
+    });
+    expect(temporal.startRun).toHaveBeenCalledWith({
+      tenantId: 'demo',
+      runId: 'run-a',
+      task: 'Analyze this task',
+      agents: ['planner', 'worker', 'reviewer'],
+    });
+  });
+
+  it('returns the validation error through POST /runs', async () => {
+    await expect(createRun(JSON.stringify({ input: '' }), { temporal })).resolves.toEqual({
+      body: JSON.stringify({
+        message: 'Request body must include a non-empty task string or input string',
+      }),
+      statusCode: 400,
+    });
+  });
+
   it('generates a run id when no id generator is provided', async () => {
     const result = await createTenantRun('tenant-a', JSON.stringify({ task: 'Prepare customer report' }), {
       temporal,
@@ -76,7 +120,7 @@ describe('packages/api/createTenantRun.ts', () => {
   ])('returns bad request for invalid body %#', async (body) => {
     await expect(createTenantRun('tenant-a', body, { temporal })).resolves.toEqual({
       body: JSON.stringify({
-        message: 'Request body must include a non-empty task string',
+        message: 'Request body must include a non-empty task string or input string',
       }),
       statusCode: 400,
     });

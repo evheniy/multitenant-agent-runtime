@@ -19,6 +19,17 @@ export type AgentRunEvent = {
   message: string;
 };
 
+/**
+ * Structured result produced by the finalizer Activity. Older or human-approved
+ * runs may instead carry a plain string, so consumers must handle both shapes.
+ */
+export type AgentRunResult = {
+  task?: string;
+  plan?: string;
+  worker?: unknown;
+  review?: string;
+};
+
 /** A tenant agent run as returned by the API. */
 export type AgentRun = {
   tenantId: string;
@@ -26,7 +37,7 @@ export type AgentRun = {
   task: string;
   status: AgentRunStatus;
   draft?: string;
-  result?: string;
+  result?: string | AgentRunResult;
   events?: AgentRunEvent[];
   createdAt?: string;
   updatedAt?: string;

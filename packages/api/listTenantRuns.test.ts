@@ -49,7 +49,21 @@ describe('packages/api/listTenantRuns.ts', () => {
     registerTenantRun({ ...run, workflowId: 'tenant-a:run-a' });
 
     await expect(listTenantRuns('tenant-a', { temporal })).resolves.toEqual({
-      body: JSON.stringify({ tenantId: 'tenant-a', runs: [run] }),
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runs: [
+          {
+            tenantId: 'tenant-a',
+            runId: 'run-a',
+            task: 'Prepare customer report',
+            workflowId: 'tenant-a:run-a',
+            status: 'running',
+            events: [],
+            createdAt: '2026-06-16T00:00:00.000Z',
+            updatedAt: '2026-06-16T00:00:00.000Z',
+          },
+        ],
+      }),
     });
   });
 
@@ -58,7 +72,21 @@ describe('packages/api/listTenantRuns.ts', () => {
     registerTenantRun({ ...fallbackRun, workflowId: 'tenant-a:run-b' });
 
     await expect(listTenantRuns('tenant-a', { temporal })).resolves.toEqual({
-      body: JSON.stringify({ tenantId: 'tenant-a', runs: [fallbackRun] }),
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        runs: [
+          {
+            tenantId: 'tenant-a',
+            runId: 'run-b',
+            task: 'Prepare customer report',
+            workflowId: 'tenant-a:run-b',
+            status: 'running',
+            events: [],
+            createdAt: '2026-06-16T00:00:00.000Z',
+            updatedAt: '2026-06-16T00:00:00.000Z',
+          },
+        ],
+      }),
     });
   });
 
@@ -74,7 +102,10 @@ describe('packages/api/listTenantRuns.ts', () => {
 
     const result = await listTenantRuns('tenant-a', { temporal });
 
-    expect(JSON.parse(result.body)).toEqual({ tenantId: 'tenant-a', runs: [fallbackRun] });
+    expect(JSON.parse(result.body)).toEqual({
+      tenantId: 'tenant-a',
+      runs: [{ ...fallbackRun, workflowId: 'tenant-a:run-c' }],
+    });
   });
 
   it('returns an empty list for a tenant without registered runs', async () => {

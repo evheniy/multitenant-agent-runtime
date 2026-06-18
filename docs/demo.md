@@ -2,7 +2,8 @@
 
 This walkthrough was captured from the real Docker Compose stack with
 Playwright. It exercises the browser UI at `http://localhost:3000`, the API at
-`http://localhost:4000`, and the Temporal worker on the `agent-runs` task queue.
+`http://localhost:4000`, the Temporal worker on the `agent-runs` task queue, and
+the local no-network sandbox image.
 
 ## How it was captured
 
@@ -11,8 +12,24 @@ docker compose up --build
 ```
 
 Then a Playwright script opened the cockpit, started a run for `tenant-a`,
-switched to `tenant-b`, started a separate `tenant-b` run, switched back to
-`tenant-a`, selected the first run, and approved it.
+waited for the Temporal workflow to reach `waiting_approval`, switched to
+`tenant-b`, started a separate `tenant-b` run, switched back to `tenant-a`,
+selected the first run, and approved it.
+
+The screenshots and video are UI artifacts. The current runtime behind them is
+the durable workflow path:
+
+```txt
+planner activity
+  -> sandbox worker activity (agent-sandbox:local, no network)
+  -> reviewer activity
+  -> approval signal
+  -> finalizer activity
+```
+
+To recapture the media, start the stack and run the same browser flow with
+Playwright from the host. Docker must be available because the worker launches
+the local sandbox image through the Docker socket.
 
 ## Full flow video
 
@@ -54,16 +71,17 @@ indicator while the request is in flight.
 
 ## 3. Waiting for approval
 
-After Temporal runs the mock agent task, the workflow moves to
-`waiting_approval`. The selected run panel shows the draft and approve/reject
-actions.
+After Temporal runs the planner, no-network sandbox worker, and reviewer
+activities, the workflow moves to `waiting_approval`. The selected run panel
+shows the sandbox draft and approve/reject actions.
 
 ![Waiting for approval](./images/demo-03-waiting-approval.png)
 
 ## 4. Completed run
 
 Approving the run sends the Temporal signal, refreshes the selected run, and
-shows the completed result and event log.
+lets the workflow run the finalizer activity. The cockpit then shows the
+completed result and event log.
 
 ![Completed run](./images/demo-04-completed-run.png)
 
@@ -79,3 +97,30 @@ Switching to `tenant-b` reloads the tenant-scoped runs list. The run created for
 Switching back to `tenant-a` shows the completed run again.
 
 ![Return to tenant-a](./images/demo-06-return-to-tenant-a.png)
+
+## API and trace slice
+
+The assignment API exposes the same durable run path without tenant path
+parameters:
+
+```bash
+curl -X POST http://localhost:4000/runs \
+  -H "content-type: application/json" \
+  -d '{"input":"Analyze this task","agents":["planner","worker","reviewer"]}'
+```
+
+Fetch the current state:
+
+```bash
+curl http://localhost:4000/runs/<runId>
+```
+
+Fetch an SSE-formatted status and trace snapshot:
+
+```bash
+curl -N http://localhost:4000/runs/<runId>/stream
+```
+
+The stream includes `status`, `trace`, and terminal `result` events. Trace
+events follow the Langfuse-style shape documented in
+[Isolation Layer](./isolation.md) and the root README.

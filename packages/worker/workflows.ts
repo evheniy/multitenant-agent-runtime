@@ -6,12 +6,38 @@ import type {
   AgentRunInput,
   AgentRunWorkflow,
   AgentRunState,
+  ExecuteSandboxedAgentStep,
+  FinalizeAgentRun,
+  PlanAgentTask,
   PlaceholderWorkflow,
-  RunAgentTask,
+  ReviewAgentResult,
+  SandboxExecutionResult,
+  TraceEvent,
 } from './types.js';
 
-const { placeholderActivity, runAgentTask } = proxyActivities<typeof activities>({
+const { placeholderActivity } = proxyActivities<typeof activities>({
   startToCloseTimeout: '1 minute',
+});
+const { planAgentTask, reviewAgentResult, finalizeAgentRun } = proxyActivities<{
+  planAgentTask: PlanAgentTask;
+  reviewAgentResult: ReviewAgentResult;
+  finalizeAgentRun: FinalizeAgentRun;
+}>({
+  startToCloseTimeout: '30 seconds',
+  retry: {
+    maximumAttempts: 2,
+    nonRetryableErrorTypes: ['ValidationError', 'PolicyViolationError'],
+  },
+});
+const { executeSandboxedAgentStep } = proxyActivities<{
+  executeSandboxedAgentStep: ExecuteSandboxedAgentStep;
+}>({
+  startToCloseTimeout: '45 seconds',
+  retry: {
+    initialInterval: '1 second',
+    maximumAttempts: 3,
+    nonRetryableErrorTypes: ['ValidationError', 'PolicyViolationError'],
+  },
 });
 
 /** Signal that approves a run waiting for human approval. */
@@ -30,18 +56,22 @@ const createEvent = (message: string): AgentRunEvent => ({
 
 const createInitialState = ({ tenantId, runId, task }: AgentRunInput): AgentRunState => {
   const createdAt = now();
+  const workflowId = `${tenantId}:${runId}`;
 
   return {
     tenantId,
     runId,
     task,
+    workflowId,
     status: 'running',
+    currentStep: 'created',
     events: [
       {
         at: createdAt,
         message: 'Run created',
       },
     ],
+    traces: [],
     createdAt,
     updatedAt: createdAt,
   };
@@ -66,16 +96,54 @@ const updateState = (state: AgentRunState, patch: Partial<AgentRunState>, messag
     message,
   );
 
-/**
- * Placeholder workflow for the PoC foundation.
- *
- * It simply calls the placeholder activity and returns its result.
- *
- * TODO: implement the real `agentRunWorkflow`:
- *       - tenant-scoped run state
- *       - human-in-the-loop approval via a Temporal signal
- *       - calling the isolated agent runner through activities
- */
+const createObservationId = (stepId: string, status: TraceEvent['status']): string => `${stepId}-${status}`;
+
+const appendTrace = (
+  state: AgentRunState,
+  trace: Omit<TraceEvent, 'traceId' | 'runId' | 'workflowId' | 'startedAt'> & { startedAt?: string },
+): AgentRunState => ({
+  ...state,
+  traces: [
+    ...state.traces,
+    {
+      traceId: `trace-${state.runId}`,
+      runId: state.runId,
+      workflowId: state.workflowId,
+      startedAt: trace.startedAt ?? now(),
+      ...trace,
+    },
+  ],
+  updatedAt: now(),
+});
+
+const startStep = (state: AgentRunState, stepId: string, input?: unknown): AgentRunState =>
+  appendTrace(updateState(state, { currentStep: stepId, status: 'running' }, `${stepId} started`), {
+    observationId: createObservationId(stepId, 'started'),
+    stepId,
+    name: `${stepId}.execute`,
+    type: stepId === 'worker' ? 'generation' : 'span',
+    status: 'started',
+    input,
+  });
+
+const finishStep = (
+  state: AgentRunState,
+  stepId: string,
+  output?: unknown,
+  status: TraceEvent['status'] = 'success',
+): AgentRunState =>
+  appendTrace(updateState(state, { currentStep: stepId }, `${stepId} ${status}`), {
+    observationId: createObservationId(stepId, status),
+    parentObservationId: createObservationId(stepId, 'started'),
+    stepId,
+    name: `${stepId}.execute`,
+    type: stepId === 'worker' ? 'generation' : 'span',
+    status,
+    output,
+    endedAt: now(),
+  });
+
+/** Placeholder workflow retained for compatibility and smoke-test coverage. */
 export const placeholderWorkflow: PlaceholderWorkflow = async (input) => {
   const result = await placeholderActivity(input);
 
@@ -83,13 +151,14 @@ export const placeholderWorkflow: PlaceholderWorkflow = async (input) => {
 };
 
 /**
- * Tenant agent run workflow with human-in-the-loop approval.
+ * Durable tenant agent run workflow with human-in-the-loop approval.
  *
- * Runs the (mock) agent task to produce a draft, then waits for either
- * {@link approveRunSignal} or {@link rejectRunSignal}. The full lifecycle and
- * its event timeline are exposed through {@link getRunStateQuery}. Returns the
- * final state once the run is completed or rejected; throws if the activity
- * fails, after marking the run `failed`.
+ * Orchestrates planner, sandbox worker, reviewer, and finalizer Activities.
+ * Untrusted work only happens in {@link executeSandboxedAgentStep}; workflow
+ * code records deterministic state and trace events, then waits for either
+ * {@link approveRunSignal} or {@link rejectRunSignal}. The full lifecycle,
+ * event timeline, and trace observations are exposed through
+ * {@link getRunStateQuery}.
  */
 export const agentRunWorkflow: AgentRunWorkflow = async (input) => {
   let state = createInitialState(input);
@@ -104,17 +173,58 @@ export const agentRunWorkflow: AgentRunWorkflow = async (input) => {
     rejected = true;
   });
 
-  let activityResult: Awaited<ReturnType<RunAgentTask>>;
+  let planResult: Awaited<ReturnType<PlanAgentTask>>;
+  let sandboxResult: SandboxExecutionResult;
+  let reviewResult: Awaited<ReturnType<ReviewAgentResult>>;
+  let finalResult: Awaited<ReturnType<FinalizeAgentRun>>;
 
   try {
-    activityResult = await runAgentTask(input);
+    state = startStep(state, 'planner', input);
+    planResult = await planAgentTask(input);
+    state = finishStep(state, 'planner', planResult);
+
+    state = startStep(state, 'worker', planResult);
+    sandboxResult = await executeSandboxedAgentStep({
+      runId: input.runId,
+      tenantId: input.tenantId,
+      stepId: 'worker',
+      input: {
+        task: input.task,
+        plan: planResult.plan,
+        agents: planResult.agents,
+      },
+      timeoutMs: 30_000,
+    });
+    state = finishStep(state, 'worker', sandboxResult);
+
+    state = startStep(state, 'reviewer', sandboxResult);
+    reviewResult = await reviewAgentResult({
+      tenantId: input.tenantId,
+      runId: input.runId,
+      task: input.task,
+      sandboxResult,
+    });
+    state = finishStep(state, 'reviewer', reviewResult);
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const traceStatus = error instanceof Error && error.name === 'SandboxTimeoutError' ? 'timeout' : 'error';
+    state = finishStep(state, state.currentStep, { error: message }, traceStatus);
     state = updateState(state, { status: 'failed' }, 'Run failed');
 
     throw error;
   }
 
-  state = updateState(state, { draft: activityResult.draft, status: 'waiting_approval' }, 'Agent task produced draft');
+  if (rejected) {
+    state = updateState(state, { status: 'rejected' }, 'Run rejected');
+
+    return state;
+  }
+
+  state = updateState(
+    state,
+    { draft: JSON.stringify(sandboxResult.output), review: reviewResult.review, status: 'waiting_approval' },
+    'Reviewer produced evaluation',
+  );
   state = appendEvent(state, 'Waiting for human approval');
 
   await condition(() => approved || rejected);
@@ -125,7 +235,30 @@ export const agentRunWorkflow: AgentRunWorkflow = async (input) => {
     return state;
   }
 
-  state = updateState(state, { result: state.draft, status: 'completed' }, 'Run approved');
+  try {
+    state = startStep(state, 'finalizer', { sandboxResult, review: reviewResult.review });
+    finalResult = await finalizeAgentRun({
+      tenantId: input.tenantId,
+      runId: input.runId,
+      task: input.task,
+      plan: planResult.plan,
+      sandboxResult,
+      review: reviewResult.review,
+    });
+    state = finishStep(state, 'finalizer', finalResult);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    state = finishStep(state, 'finalizer', { error: message }, 'error');
+    state = updateState(state, { status: 'failed' }, 'Run failed');
+
+    throw error;
+  }
+
+  state = updateState(
+    state,
+    { result: finalResult.result, status: 'completed', currentStep: 'completed' },
+    'Run approved',
+  );
   state = appendEvent(state, 'Run completed');
 
   return state;

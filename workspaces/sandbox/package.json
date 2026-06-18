@@ -1,0 +1,8 @@
+{
+  "name": "@w/sandbox",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "sh bin/build.sh"
+  }
+}

@@ -7,10 +7,13 @@ describe('packages/api/index.ts', () => {
     expect(Object.keys(api).sort()).toEqual([
       'approveTenantRun',
       'clearRunRegistry',
+      'createRun',
       'createTemporalClient',
       'createTenantRun',
       'createWorkflowId',
+      'getRegisteredRun',
       'getRegisteredTenantRun',
+      'getRun',
       'getTemporalClient',
       'getTenantRun',
       'listRegisteredTenantRuns',
@@ -20,6 +23,7 @@ describe('packages/api/index.ts', () => {
       'rejectTenantRun',
       'resetTemporalClient',
       'scalarPage',
+      'streamRun',
     ]);
   });
 });
