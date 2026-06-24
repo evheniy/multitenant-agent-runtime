@@ -74,3 +74,52 @@ export type CockpitApi = {
   approveTenantRun: (apiUrl: string, tenantId: string, runId: string) => Promise<AgentRun>;
   rejectTenantRun: (apiUrl: string, tenantId: string, runId: string) => Promise<AgentRun>;
 };
+
+export type AgentType = 'lease' | 'generic';
+
+export type ReportedAgentStatus = 'running' | 'idle' | 'error';
+
+export type ComputedAgentStatus = ReportedAgentStatus | 'stale' | 'unknown';
+
+export type Agent = {
+  id: string;
+  tenantId: string;
+  name: string;
+  type: AgentType;
+  description?: string;
+  lifecycleState: 'active' | 'archived';
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AgentStatus = {
+  agentId: string;
+  tenantId: string;
+  reportedStatus?: ReportedAgentStatus;
+  computedStatus: ComputedAgentStatus;
+  message?: string;
+  lastHeartbeatAt?: string;
+  updatedAt: string;
+};
+
+export type AgentListResponse = {
+  tenantId: string;
+  agents: Agent[];
+};
+
+export type CreateAgentInput = {
+  name: string;
+  type: AgentType;
+  description?: string;
+};
+
+export type UpdateAgentInput = Partial<CreateAgentInput>;
+
+export type AgentRegistryApi = {
+  listTenantAgents: (apiUrl: string, tenantId: string) => Promise<Agent[]>;
+  createTenantAgent: (apiUrl: string, tenantId: string, input: CreateAgentInput) => Promise<Agent>;
+  getTenantAgent: (apiUrl: string, tenantId: string, agentId: string) => Promise<Agent>;
+  updateTenantAgent: (apiUrl: string, tenantId: string, agentId: string, input: UpdateAgentInput) => Promise<Agent>;
+  archiveTenantAgent: (apiUrl: string, tenantId: string, agentId: string) => Promise<Agent>;
+  getTenantAgentStatus: (apiUrl: string, tenantId: string, agentId: string) => Promise<AgentStatus>;
+};

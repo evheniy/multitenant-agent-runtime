@@ -27,14 +27,15 @@ The local stack includes:
 
 Keep package and workspace responsibilities separate:
 
-- `packages/api` (`@p/api`) owns pure route handlers, the in-memory run
-  registry, OpenAPI document, Scalar page, shared API/status/trace types, and
-  handler tests.
+- `packages/api` (`@p/api`) owns pure route handlers, the in-memory run and
+  agent registries, OpenAPI document, Scalar page, shared API/status/trace
+  types, and handler tests.
 - `workspaces/api` (`@w/api`) is a thin HTTP entry point. It creates the router,
   maps tenant routes plus the assignment `/runs` routes to `@p/api`, and starts
   the server.
-- `packages/ui` (`@p/ui`) owns reusable React UI, API health checks, local
-  service links, UI types, and tests.
+- `packages/ui` (`@p/ui`) owns reusable React UI, the cockpit and Agent
+  Registry console sections, API health checks, local service links, UI types,
+  and tests.
 - `workspaces/ui` (`@w/ui`) owns the browser mount point, Webpack config,
   scripts, and static UI Docker image.
 - `packages/worker` (`@p/worker`) owns Temporal worker helpers,
@@ -106,6 +107,7 @@ yarn dev:ui        # local UI on port 3000
 yarn dev:worker    # local worker, expects Temporal to be reachable
 yarn dev:storybook # local Storybook on port 6006
 yarn build:sandbox # bundle @w/sandbox to dist/sandbox/*.js
+yarn e2e           # Playwright smoke/e2e tests, expects the stack to be running
 ```
 
 Focused validation examples:
@@ -118,6 +120,7 @@ yarn jest workspaces/api --runInBand --coverage=false
 yarn jest workspaces/sandbox --runInBand --coverage=false
 yarn prettier <files> --check
 yarn eslint <files>
+E2E_UI_URL=http://localhost:3000 E2E_API_URL=http://localhost:4000 yarn e2e
 ```
 
 `docker compose config` is useful when Docker is available. In WSL, Docker may
@@ -140,6 +143,13 @@ The API currently exposes:
 - `GET /api/tenants/:tenantId/runs/:runId`
 - `POST /api/tenants/:tenantId/runs/:runId/approve`
 - `POST /api/tenants/:tenantId/runs/:runId/reject`
+- `GET /api/tenants/:tenantId/agents`
+- `POST /api/tenants/:tenantId/agents`
+- `GET /api/tenants/:tenantId/agents/:agentId`
+- `PATCH /api/tenants/:tenantId/agents/:agentId`
+- `DELETE /api/tenants/:tenantId/agents/:agentId/archive`
+- `GET /api/tenants/:tenantId/agents/:agentId/status`
+- `POST /api/internal/tenants/:tenantId/agents/:agentId/status`
 
 `yarn dev:api` sets `PORT=4000`. If `PORT` is omitted, `@vyriy/server` defaults
 to `3000`.
@@ -153,6 +163,14 @@ namespace is `default`.
 Tenant-scoped UI routes remain under `/api/tenants/:tenantId/runs`.
 `GET /runs/:runId/stream` returns an SSE-formatted status/trace/result snapshot.
 The current Vyriy integration does not keep a long-lived push stream open.
+
+The Agent Registry / Control Plane MVP is also tenant-scoped and in memory.
+`GET /api/tenants/:tenantId/agents` returns active agents only; archive is a
+soft delete. Agent status starts as `unknown`, accepts reported `running`,
+`idle`, or `error`, and computes `stale` when the last heartbeat is older than
+two minutes. The UI uses the existing demo tenant tabs as an auth placeholder;
+future WorkOS integration should map organization IDs to internal tenant IDs
+and add `admin`/`viewer` permissions.
 
 ## Temporal and Sandbox Flow
 
@@ -210,9 +228,11 @@ events. Every workflow step should emit start and completion/failure traces with
 `status`, and timestamps. Sandbox timeouts should be represented with trace
 status `timeout`, not collapsed into generic `error`.
 
-The run registry in `packages/api/runRegistry.ts` is intentionally in memory and
-is only an API lookup/fallback for this demo. Durable run progress belongs to
-Temporal workflow history/query state, not API process memory.
+The run registry in `packages/api/runRegistry.ts` and Agent Registry in
+`packages/api/agentRegistry.ts` are intentionally in memory and are only demo
+lookup/fallback stores. Durable run progress belongs to Temporal workflow
+history/query state, not API process memory; durable agent registry persistence
+is still a future Postgres-backed step.
 
 ## Core Principles
 
@@ -300,6 +320,10 @@ yarn jest packages/<package> --runInBand --coverage=false
   sandbox image wiring, and Firecracker/gVisor/Docker limitations.
 - Keep `docs/demo.md` and `docs/demo.mdx` aligned. `docs/demo.mdx` imports
   image/video assets explicitly so Storybook bundles the recorded media.
+- Keep `docs/control-plane-mvp.md` aligned with Agent Registry routes, in-memory
+  persistence assumptions, status heartbeat/stale behavior, and WorkOS TODOs.
+- Keep `docs/e2e.md` aligned with Playwright scripts, required running
+  services, and environment variables.
 - Do not claim the Docker fallback is equivalent to Firecracker. Document the
   local Docker socket mount as a demo convenience, not a production isolation
   model.

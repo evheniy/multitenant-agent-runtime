@@ -1,4 +1,8 @@
+import { useState } from 'react';
+
+import { agentRegistryApi } from './agentRegistryApi.js';
 import { GlobalStyles } from './components/GlobalStyles.js';
+import { AgentsPanel } from './components/AgentsPanel.js';
 import { RunsPanel } from './components/RunsPanel.js';
 import { SelectedRunPanel } from './components/SelectedRunPanel.js';
 import { ServiceLinksPanel } from './components/ServiceLinksPanel.js';
@@ -6,10 +10,15 @@ import { Spinner } from './components/Spinner.js';
 import { TaskForm } from './components/TaskForm.js';
 import { TenantTabs } from './components/TenantTabs.js';
 import { getHealthLabel } from './getHealthLabel.js';
+import { useAgents } from './hooks/useAgents.js';
 import { useCockpit, type UseCockpitOptions } from './hooks/useCockpit.js';
-import { colors } from './styles.js';
+import { buttonBase, colors } from './styles.js';
+import type { AgentRegistryApi } from './types.js';
 
-export type AppProps = UseCockpitOptions;
+export type AppProps = UseCockpitOptions & {
+  agentApi?: AgentRegistryApi;
+  agentPollIntervalMs?: number;
+};
 
 /**
  * Demo cockpit for the multi-tenant agent runtime. Shows API health, a tenant
@@ -20,7 +29,19 @@ export type AppProps = UseCockpitOptions;
  */
 export const App = (props: AppProps) => {
   const cockpit = useCockpit(props);
+  const agents = useAgents({
+    apiUrl: cockpit.resolvedApiUrl,
+    tenant: cockpit.tenant,
+    api: props.agentApi ?? agentRegistryApi,
+    pollIntervalMs: props.agentPollIntervalMs ?? 4000,
+  });
   const healthLabel = getHealthLabel(cockpit.health);
+  const [section, setSection] = useState<'runs' | 'agents'>('runs');
+
+  const handleTenantChange = (tenant: string) => {
+    cockpit.handleTenantChange(tenant);
+    agents.resetForTenant();
+  };
 
   return (
     <>
@@ -43,33 +64,79 @@ export const App = (props: AppProps) => {
             <code style={{ color: colors.accent }}>{cockpit.resolvedApiUrl}/healthcheck</code>)
           </p>
 
-          <TenantTabs tenant={cockpit.tenant} tenants={cockpit.tenants} onTenantChange={cockpit.handleTenantChange} />
+          <TenantTabs tenant={cockpit.tenant} tenants={cockpit.tenants} onTenantChange={handleTenantChange} />
 
-          <TaskForm
-            task={cockpit.task}
-            creating={cockpit.creating}
-            createError={cockpit.createError}
-            onTaskChange={cockpit.setTask}
-            onCreate={() => void cockpit.handleCreate()}
-          />
+          <nav style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }} aria-label="Console sections">
+            <button
+              type="button"
+              onClick={() => setSection('runs')}
+              aria-pressed={section === 'runs'}
+              style={{ ...buttonBase, background: section === 'runs' ? colors.accentStrong : colors.panelSoft }}
+            >
+              Runs / Cockpit
+            </button>
+            <button
+              type="button"
+              onClick={() => setSection('agents')}
+              aria-pressed={section === 'agents'}
+              style={{ ...buttonBase, background: section === 'agents' ? colors.accentStrong : colors.panelSoft }}
+            >
+              Agents
+            </button>
+          </nav>
 
-          <RunsPanel
-            tenant={cockpit.tenant}
-            runs={cockpit.runs}
-            selectedRunId={cockpit.selectedRunId}
-            loadingRuns={cockpit.loadingRuns}
-            runsError={cockpit.runsError}
-            onSelectRun={cockpit.selectRun}
-          />
+          {section === 'runs' ? (
+            <>
+              <TaskForm
+                task={cockpit.task}
+                creating={cockpit.creating}
+                createError={cockpit.createError}
+                onTaskChange={cockpit.setTask}
+                onCreate={() => void cockpit.handleCreate()}
+              />
 
-          <SelectedRunPanel
-            selectedRun={cockpit.selectedRun}
-            loadingRun={cockpit.loadingRun}
-            runError={cockpit.runError}
-            actionError={cockpit.actionError}
-            acting={cockpit.acting}
-            onDecision={(decision, runId) => void cockpit.handleDecision(decision, runId)}
-          />
+              <RunsPanel
+                tenant={cockpit.tenant}
+                runs={cockpit.runs}
+                selectedRunId={cockpit.selectedRunId}
+                loadingRuns={cockpit.loadingRuns}
+                runsError={cockpit.runsError}
+                onSelectRun={cockpit.selectRun}
+              />
+
+              <SelectedRunPanel
+                selectedRun={cockpit.selectedRun}
+                loadingRun={cockpit.loadingRun}
+                runError={cockpit.runError}
+                actionError={cockpit.actionError}
+                acting={cockpit.acting}
+                onDecision={(decision, runId) => void cockpit.handleDecision(decision, runId)}
+              />
+            </>
+          ) : (
+            <AgentsPanel
+              tenant={cockpit.tenant}
+              agents={agents.agents}
+              statuses={agents.statuses}
+              selectedAgent={agents.selectedAgent}
+              selectedAgentId={agents.selectedAgentId}
+              name={agents.name}
+              type={agents.type}
+              description={agents.description}
+              loadingAgents={agents.loadingAgents}
+              creating={agents.creating}
+              acting={agents.acting}
+              agentsError={agents.agentsError}
+              createError={agents.createError}
+              actionError={agents.actionError}
+              onNameChange={agents.setName}
+              onTypeChange={agents.setType}
+              onDescriptionChange={agents.setDescription}
+              onCreate={() => void agents.createAgent()}
+              onSelectAgent={agents.selectAgent}
+              onArchiveAgent={(agentId) => void agents.archiveAgent(agentId)}
+            />
+          )}
 
           <ServiceLinksPanel serviceLinks={cockpit.serviceLinks} />
         </div>

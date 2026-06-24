@@ -27,6 +27,48 @@ router.get('/api/tenants/:tenantId/runs', async ({ pathParameters }) => {
   return handlers.listTenantRuns(tenantId);
 });
 
+router.get('/api/tenants/:tenantId/agents', async ({ pathParameters }) => {
+  const { tenantId } = pathParameters as { tenantId: string };
+
+  return handlers.listTenantAgents(tenantId);
+});
+
+router.post('/api/tenants/:tenantId/agents', async ({ body, pathParameters }) => {
+  const { tenantId } = pathParameters as { tenantId: string };
+
+  return handlers.createTenantAgent(tenantId, body ?? null);
+});
+
+router.get('/api/tenants/:tenantId/agents/:agentId', async ({ pathParameters }) => {
+  const { tenantId, agentId } = pathParameters as { tenantId: string; agentId: string };
+
+  return handlers.getTenantAgent(tenantId, agentId);
+});
+
+router.patch('/api/tenants/:tenantId/agents/:agentId', async ({ body, pathParameters }) => {
+  const { tenantId, agentId } = pathParameters as { tenantId: string; agentId: string };
+
+  return handlers.updateTenantAgent(tenantId, agentId, body ?? null);
+});
+
+router.delete('/api/tenants/:tenantId/agents/:agentId/archive', async ({ pathParameters }) => {
+  const { tenantId, agentId } = pathParameters as { tenantId: string; agentId: string };
+
+  return handlers.archiveTenantAgent(tenantId, agentId);
+});
+
+router.get('/api/tenants/:tenantId/agents/:agentId/status', async ({ pathParameters }) => {
+  const { tenantId, agentId } = pathParameters as { tenantId: string; agentId: string };
+
+  return handlers.getTenantAgentStatus(tenantId, agentId);
+});
+
+router.post('/api/internal/tenants/:tenantId/agents/:agentId/status', async ({ body, pathParameters }) => {
+  const { tenantId, agentId } = pathParameters as { tenantId: string; agentId: string };
+
+  return handlers.reportTenantAgentStatus(tenantId, agentId, body ?? null);
+});
+
 router.post('/api/tenants/:tenantId/runs', async ({ body, pathParameters }) => {
   const { tenantId } = pathParameters as { tenantId: string };
 

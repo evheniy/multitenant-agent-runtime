@@ -23,11 +23,13 @@ worker step. There is no real auth, LLM, RAG, MCP, or Postgres persistence yet.
 This demo extends the original multi-tenant agent runtime with:
 
 - Temporal workflow orchestration
+- tenant-scoped Agent Registry / Control Plane MVP
 - retryable and resumable agent steps
 - isolated sandbox execution for untrusted code
 - no-network sandbox mode
 - structured Langfuse-style traces
 - minimal API for starting and observing runs
+- Playwright smoke/e2e regression checks
 
 ## Demo
 
@@ -60,6 +62,8 @@ Start here when navigating the project docs:
 | ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
 | Project overview    | [README.md](./README.md)                                       | [doc.mdx](./doc.mdx)                                       |
 | UI/demo walkthrough | [docs/demo.md](./docs/demo.md)                                 | [docs/demo.mdx](./docs/demo.mdx)                           |
+| Control Plane MVP   | [docs/control-plane-mvp.md](./docs/control-plane-mvp.md)       | [docs/control-plane-mvp.mdx](./docs/control-plane-mvp.mdx) |
+| Playwright e2e      | [docs/e2e.md](./docs/e2e.md)                                   | -                                                          |
 | Isolation model     | [docs/isolation.md](./docs/isolation.md)                       | [docs/isolation.mdx](./docs/isolation.mdx)                 |
 | Temporal workflow   | [docs/temporal.md](./docs/temporal.md)                         | [docs/temporal.mdx](./docs/temporal.mdx)                   |
 | React cockpit       | [docs/react-cockpit.md](./docs/react-cockpit.md)               | [docs/react-cockpit.mdx](./docs/react-cockpit.mdx)         |
@@ -189,6 +193,7 @@ yarn dev:worker    # run the worker locally
 yarn dev:api       # run the API locally (tsx)
 yarn dev:ui        # run the UI locally (webpack serve)
 yarn build:sandbox # bundle the sandbox image entrypoint
+yarn e2e           # run Playwright smoke/e2e tests against a running stack
 ```
 
 ## Demo flow
@@ -233,6 +238,30 @@ curl http://localhost:4000/api/tenants/tenant-b/runs/<runId>
 
 The cross-tenant request should return `404`. Workflow execution is visible in
 Temporal UI at http://localhost:8233.
+
+## Control Plane MVP
+
+The React UI now includes an `Agents` section next to `Runs / Cockpit`. It uses
+the selected demo tenant to register active agents, open agent details, archive
+agents, and display computed runtime status. See
+[docs/control-plane-mvp.md](./docs/control-plane-mvp.md) for endpoint details,
+status freshness rules, in-memory persistence notes, and the WorkOS placeholder.
+
+Create an agent:
+
+```bash
+curl -X POST http://localhost:4000/api/tenants/tenant-a/agents \
+  -H "content-type: application/json" \
+  -d '{"name":"Lease Agent","type":"lease","description":"Demo registry agent"}'
+```
+
+Report runtime status:
+
+```bash
+curl -X POST http://localhost:4000/api/internal/tenants/tenant-a/agents/<agentId>/status \
+  -H "content-type: application/json" \
+  -d '{"status":"running","message":"Heartbeat received"}'
+```
 
 ## Durable Isolated Run API
 

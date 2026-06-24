@@ -56,6 +56,47 @@ export type RunList = {
   runs: Run[];
 };
 
+/** Agent class registered in the tenant control plane. */
+export type AgentType = 'lease' | 'generic';
+
+/** Soft-delete lifecycle state for registered agents. */
+export type AgentLifecycleState = 'active' | 'archived';
+
+/** Status reported by an agent runtime heartbeat. */
+export type ReportedAgentStatus = 'running' | 'idle' | 'error';
+
+/** Status shown to API/UI consumers after heartbeat freshness is computed. */
+export type ComputedAgentStatus = ReportedAgentStatus | 'stale' | 'unknown';
+
+/** Tenant-scoped control-plane agent registration. */
+export type Agent = {
+  id: string;
+  tenantId: string;
+  name: string;
+  type: AgentType;
+  description?: string;
+  lifecycleState: AgentLifecycleState;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Runtime status snapshot for a registered tenant agent. */
+export type AgentStatus = {
+  agentId: string;
+  tenantId: string;
+  reportedStatus?: ReportedAgentStatus;
+  computedStatus: ComputedAgentStatus;
+  message?: string;
+  lastHeartbeatAt?: string;
+  updatedAt: string;
+};
+
+/** The list of registered active agents for a tenant. */
+export type AgentList = {
+  tenantId: string;
+  agents: Agent[];
+};
+
 /**
  * The shape every handler returns: a Vyriy route result. `headers` and
  * `statusCode` are optional because the `@vyriy/handler` `api()` wrapper adds
@@ -137,6 +178,49 @@ export type ApproveTenantRun = (tenantId: string, runId: string, options?: Handl
  * `404` when the run is unknown for the tenant.
  */
 export type RejectTenantRun = (tenantId: string, runId: string, options?: HandlerOptions) => Promise<HandlerResult>;
+
+/** `GET /api/tenants/:tenantId/agents` — lists active agents for a tenant. */
+export type ListTenantAgents = (tenantId: string) => Promise<HandlerResult>;
+
+/** `POST /api/tenants/:tenantId/agents` — creates a tenant-scoped agent. */
+export type CreateTenantAgent = (
+  tenantId: string,
+  body: string | null,
+  options?: { randomUUID?: () => string; now?: () => Date },
+) => Promise<HandlerResult>;
+
+/** `GET /api/tenants/:tenantId/agents/:agentId` — returns one tenant agent. */
+export type GetTenantAgent = (tenantId: string, agentId: string) => Promise<HandlerResult>;
+
+/** `PATCH /api/tenants/:tenantId/agents/:agentId` — updates mutable agent fields. */
+export type UpdateTenantAgent = (
+  tenantId: string,
+  agentId: string,
+  body: string | null,
+  options?: { now?: () => Date },
+) => Promise<HandlerResult>;
+
+/** `DELETE /api/tenants/:tenantId/agents/:agentId/archive` — archives an agent. */
+export type ArchiveTenantAgent = (
+  tenantId: string,
+  agentId: string,
+  options?: { now?: () => Date },
+) => Promise<HandlerResult>;
+
+/** `GET /api/tenants/:tenantId/agents/:agentId/status` — returns computed runtime status. */
+export type GetTenantAgentStatus = (
+  tenantId: string,
+  agentId: string,
+  options?: { now?: () => Date },
+) => Promise<HandlerResult>;
+
+/** `POST /api/internal/tenants/:tenantId/agents/:agentId/status` — records an agent heartbeat. */
+export type ReportTenantAgentStatus = (
+  tenantId: string,
+  agentId: string,
+  body: string | null,
+  options?: { now?: () => Date },
+) => Promise<HandlerResult>;
 
 /** Serve the OpenAPI document for the tenant/run endpoints. */
 export type OpenApiDocument = () => Promise<HandlerResult>;

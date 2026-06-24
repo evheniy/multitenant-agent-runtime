@@ -34,6 +34,11 @@ describe('packages/api/openApiDocument.ts', () => {
       '/api/tenants/{tenantId}/runs/{runId}',
       '/api/tenants/{tenantId}/runs/{runId}/approve',
       '/api/tenants/{tenantId}/runs/{runId}/reject',
+      '/api/tenants/{tenantId}/agents',
+      '/api/tenants/{tenantId}/agents/{agentId}',
+      '/api/tenants/{tenantId}/agents/{agentId}/archive',
+      '/api/tenants/{tenantId}/agents/{agentId}/status',
+      '/api/internal/tenants/{tenantId}/agents/{agentId}/status',
     ]);
     expect(Object.keys(document.components.schemas)).toEqual([
       'Acknowledgement',
@@ -44,7 +49,13 @@ describe('packages/api/openApiDocument.ts', () => {
       'TraceEvent',
       'Run',
       'RunList',
+      'CreateAgentRequest',
+      'UpdateAgentRequest',
+      'ReportAgentStatusRequest',
+      'Agent',
+      'AgentStatus',
+      'AgentList',
     ]);
-    expect(Object.keys(document.components.parameters)).toEqual(['TenantId', 'RunId']);
+    expect(Object.keys(document.components.parameters)).toEqual(['TenantId', 'RunId', 'AgentId']);
   });
 });

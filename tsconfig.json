@@ -5,6 +5,7 @@
     ".bin/**/*.tsx",
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
+    "e2e/**/*.ts",
     "packages/**/*.ts",
     "packages/**/*.tsx",
     "workspaces/**/*.ts",

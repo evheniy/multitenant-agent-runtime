@@ -56,6 +56,40 @@ const rejectTenantRunMock = jest.fn(
   (tenantId: string, runId: string): Promise<HandlerResult> =>
     Promise.resolve({ body: JSON.stringify({ tenantId, runId, status: 'rejected' }) }),
 );
+const listTenantAgentsMock = jest.fn(
+  (tenantId: string): Promise<HandlerResult> => Promise.resolve({ body: JSON.stringify({ tenantId, agents: [] }) }),
+);
+const createTenantAgentMock = jest.fn(
+  (tenantId: string, body: string | null): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, body, id: 'agent-a' }), statusCode: 201 }),
+);
+const getTenantAgentMock = jest.fn(
+  (tenantId: string, agentId: string): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, id: agentId }) }),
+);
+const updateTenantAgentMock = jest.fn(
+  (tenantId: string, agentId: string, body: string | null): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, id: agentId, body }) }),
+);
+const archiveTenantAgentMock = jest.fn(
+  (tenantId: string, agentId: string): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, id: agentId, lifecycleState: 'archived' }) }),
+);
+const getTenantAgentStatusMock = jest.fn(
+  (tenantId: string, agentId: string): Promise<HandlerResult> =>
+    Promise.resolve({ body: JSON.stringify({ tenantId, agentId, computedStatus: 'unknown' }) }),
+);
+const reportTenantAgentStatusMock = jest.fn(
+  (tenantId: string, agentId: string, body: string | null): Promise<HandlerResult> =>
+    Promise.resolve({
+      body: JSON.stringify({
+        tenantId,
+        agentId,
+        body,
+        computedStatus: 'running',
+      }),
+    }),
+);
 const openApiDocumentMock = jest.fn(
   (): Promise<HandlerResult> =>
     Promise.resolve({
@@ -103,15 +137,22 @@ jest.mock('@vyriy/server', () => ({
 
 jest.mock('@p/api', () => ({
   approveTenantRun: approveTenantRunMock,
+  archiveTenantAgent: archiveTenantAgentMock,
+  createTenantAgent: createTenantAgentMock,
   createRun: createRunMock,
   createTenantRun: createTenantRunMock,
+  getTenantAgent: getTenantAgentMock,
+  getTenantAgentStatus: getTenantAgentStatusMock,
   getRun: getRunMock,
   getTenantRun: getTenantRunMock,
+  listTenantAgents: listTenantAgentsMock,
   listTenantRuns: listTenantRunsMock,
   openApiDocument: openApiDocumentMock,
   rejectTenantRun: rejectTenantRunMock,
+  reportTenantAgentStatus: reportTenantAgentStatusMock,
   scalarPage: scalarPageMock,
   streamRun: streamRunMock,
+  updateTenantAgent: updateTenantAgentMock,
 }));
 
 describe('workspaces/api/index.ts', () => {
@@ -242,6 +283,85 @@ describe('workspaces/api/index.ts', () => {
 
     await handler(getEvent('/api/tenants/tenant-a/runs', 'POST'));
     expect(createTenantRunMock).toHaveBeenCalledWith('tenant-a', null);
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/agents'))).resolves.toEqual({
+      body: JSON.stringify({ tenantId: 'tenant-a', agents: [] }),
+      statusCode: 200,
+    });
+    expect(listTenantAgentsMock).toHaveBeenCalledWith('tenant-a');
+
+    await expect(
+      handler(getEvent('/api/tenants/tenant-a/agents', 'POST', JSON.stringify({ name: 'Lease Agent', type: 'lease' }))),
+    ).resolves.toEqual({
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        body: JSON.stringify({ name: 'Lease Agent', type: 'lease' }),
+        id: 'agent-a',
+      }),
+      statusCode: 201,
+    });
+    expect(createTenantAgentMock).toHaveBeenCalledWith(
+      'tenant-a',
+      JSON.stringify({ name: 'Lease Agent', type: 'lease' }),
+    );
+
+    await handler(getEvent('/api/tenants/tenant-a/agents', 'POST'));
+    expect(createTenantAgentMock).toHaveBeenCalledWith('tenant-a', null);
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/agents/agent-a'))).resolves.toEqual({
+      body: JSON.stringify({ tenantId: 'tenant-a', id: 'agent-a' }),
+      statusCode: 200,
+    });
+    expect(getTenantAgentMock).toHaveBeenCalledWith('tenant-a', 'agent-a');
+
+    await expect(
+      handler(getEvent('/api/tenants/tenant-a/agents/agent-a', 'PATCH', JSON.stringify({ type: 'generic' }))),
+    ).resolves.toEqual({
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        id: 'agent-a',
+        body: JSON.stringify({ type: 'generic' }),
+      }),
+      statusCode: 200,
+    });
+    expect(updateTenantAgentMock).toHaveBeenCalledWith('tenant-a', 'agent-a', JSON.stringify({ type: 'generic' }));
+
+    await handler(getEvent('/api/tenants/tenant-a/agents/agent-a', 'PATCH'));
+    expect(updateTenantAgentMock).toHaveBeenCalledWith('tenant-a', 'agent-a', null);
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/agents/agent-a/archive', 'DELETE'))).resolves.toEqual({
+      body: JSON.stringify({ tenantId: 'tenant-a', id: 'agent-a', lifecycleState: 'archived' }),
+      statusCode: 200,
+    });
+    expect(archiveTenantAgentMock).toHaveBeenCalledWith('tenant-a', 'agent-a');
+
+    await expect(handler(getEvent('/api/tenants/tenant-a/agents/agent-a/status'))).resolves.toEqual({
+      body: JSON.stringify({ tenantId: 'tenant-a', agentId: 'agent-a', computedStatus: 'unknown' }),
+      statusCode: 200,
+    });
+    expect(getTenantAgentStatusMock).toHaveBeenCalledWith('tenant-a', 'agent-a');
+
+    await expect(
+      handler(
+        getEvent('/api/internal/tenants/tenant-a/agents/agent-a/status', 'POST', JSON.stringify({ status: 'running' })),
+      ),
+    ).resolves.toEqual({
+      body: JSON.stringify({
+        tenantId: 'tenant-a',
+        agentId: 'agent-a',
+        body: JSON.stringify({ status: 'running' }),
+        computedStatus: 'running',
+      }),
+      statusCode: 200,
+    });
+    expect(reportTenantAgentStatusMock).toHaveBeenCalledWith(
+      'tenant-a',
+      'agent-a',
+      JSON.stringify({ status: 'running' }),
+    );
+
+    await handler(getEvent('/api/internal/tenants/tenant-a/agents/agent-a/status', 'POST'));
+    expect(reportTenantAgentStatusMock).toHaveBeenCalledWith('tenant-a', 'agent-a', null);
 
     await expect(handler(getEvent('/api/tenants/tenant-a/runs/run-a'))).resolves.toEqual({
       body: JSON.stringify({

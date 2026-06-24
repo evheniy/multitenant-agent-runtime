@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, jest } from '@jest/globals';
 
 import { App } from './App.js';
-import type { AgentRun, CockpitApi } from './types.js';
+import type { Agent, AgentRegistryApi, AgentRun, CockpitApi } from './types.js';
 
 let root: Root | undefined;
 let container: HTMLDivElement | undefined;
@@ -46,6 +46,39 @@ const createApi = (overrides: Partial<CockpitApi> = {}): CockpitApi => ({
   getTenantRun: jest.fn(() => Promise.resolve(waitingRun)),
   approveTenantRun: jest.fn(() => Promise.resolve(completedRun)),
   rejectTenantRun: jest.fn(() => Promise.resolve(rejectedRun)),
+  ...overrides,
+});
+
+const defaultAgent: Agent = {
+  id: 'agent-12345678',
+  tenantId: 'tenant-a',
+  name: 'Lease Agent',
+  type: 'lease',
+  lifecycleState: 'active',
+  createdAt: '2026-06-24T10:00:00.000Z',
+  updatedAt: '2026-06-24T10:00:00.000Z',
+};
+
+const createAgentApi = (overrides: Partial<AgentRegistryApi> = {}): AgentRegistryApi => ({
+  listTenantAgents: jest.fn(() => Promise.resolve([] as Agent[])),
+  createTenantAgent: jest.fn<AgentRegistryApi['createTenantAgent']>(() => Promise.resolve(defaultAgent)),
+  getTenantAgent: jest.fn<AgentRegistryApi['getTenantAgent']>(() => Promise.resolve(defaultAgent)),
+  updateTenantAgent: jest.fn<AgentRegistryApi['updateTenantAgent']>(() => Promise.resolve(defaultAgent)),
+  archiveTenantAgent: jest.fn<AgentRegistryApi['archiveTenantAgent']>(() =>
+    Promise.resolve({
+      ...defaultAgent,
+      lifecycleState: 'archived' as const,
+      updatedAt: '2026-06-24T10:01:00.000Z',
+    }),
+  ),
+  getTenantAgentStatus: jest.fn<AgentRegistryApi['getTenantAgentStatus']>(() =>
+    Promise.resolve({
+      tenantId: 'tenant-a',
+      agentId: 'agent-12345678',
+      computedStatus: 'unknown',
+      updatedAt: '2026-06-24T10:00:00.000Z',
+    }),
+  ),
   ...overrides,
 });
 
@@ -100,10 +133,21 @@ const changeInput = (element: HTMLInputElement, value: string) => {
 
 const renderApp = async (props: Partial<Parameters<typeof App>[0]> = {}) => {
   const api = props.api ?? createApi();
-  const view = render(<App apiUrl="http://api.local" checkHealth={resolved} api={api} pollIntervalMs={0} {...props} />);
+  const agentApi = props.agentApi ?? createAgentApi();
+  const view = render(
+    <App
+      apiUrl="http://api.local"
+      checkHealth={resolved}
+      api={api}
+      agentApi={agentApi}
+      pollIntervalMs={0}
+      agentPollIntervalMs={0}
+      {...props}
+    />,
+  );
   await flush();
 
-  return { view, api };
+  return { view, api, agentApi };
 };
 
 const startButton = (view: HTMLElement) =>
@@ -119,6 +163,12 @@ const actionButton = (view: HTMLElement, label: string) =>
 
 const tenantTab = (view: HTMLElement, tenant: string) =>
   [...view.querySelectorAll('[role="tab"]')].find((button) => button.textContent === tenant) as HTMLButtonElement;
+
+const sectionButton = (view: HTMLElement, label: string) =>
+  [...view.querySelectorAll('button')].find((button) => button.textContent === label) as HTMLButtonElement;
+
+const inputByLabel = (view: HTMLElement, label: string) =>
+  [...view.querySelectorAll('input')].find((input) => input.getAttribute('aria-label') === label) as HTMLInputElement;
 
 describe('packages/ui/App.tsx', () => {
   afterEach(() => {
@@ -144,7 +194,159 @@ describe('packages/ui/App.tsx', () => {
     ]);
     expect(view.textContent).toContain('No runs for this tenant yet.');
     expect(view.textContent).toContain('Select a run to see its details.');
+    expect(sectionButton(view, 'Runs / Cockpit')).toBeTruthy();
+    expect(sectionButton(view, 'Agents')).toBeTruthy();
     expect([...view.querySelectorAll('a')].map((link) => link.textContent)).toContain('Temporal UI');
+  });
+
+  it('creates and archives a control-plane agent without replacing the cockpit', async () => {
+    const agent = {
+      id: 'agent-12345678',
+      tenantId: 'tenant-a',
+      name: 'Lease Agent E2E',
+      type: 'lease' as const,
+      description: 'Created by test',
+      lifecycleState: 'active' as const,
+      createdAt: '2026-06-24T10:00:00.000Z',
+      updatedAt: '2026-06-24T10:00:00.000Z',
+    };
+    const agentApi = createAgentApi({
+      listTenantAgents: jest
+        .fn<AgentRegistryApi['listTenantAgents']>()
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([agent]),
+      createTenantAgent: jest.fn(() => Promise.resolve(agent)),
+      getTenantAgentStatus: jest.fn<AgentRegistryApi['getTenantAgentStatus']>(() =>
+        Promise.resolve({
+          tenantId: 'tenant-a',
+          agentId: 'agent-12345678',
+          computedStatus: 'unknown',
+          updatedAt: '2026-06-24T10:00:00.000Z',
+        }),
+      ),
+    });
+    const { view } = await renderApp({ agentApi });
+
+    click(sectionButton(view, 'Agents'));
+    await flush();
+    expect(view.textContent).toContain('Agent Registry for tenant-a');
+    click(sectionButton(view, 'Runs / Cockpit'));
+    await flush();
+    click(sectionButton(view, 'Agents'));
+    await flush();
+
+    changeInput(inputByLabel(view, 'Agent description'), 'Created from App test');
+    click(actionButton(view, 'Create agent'));
+    await flush();
+    await flush();
+
+    expect(agentApi.createTenantAgent).toHaveBeenCalledWith('http://api.local', 'tenant-a', {
+      name: 'Lease Agent',
+      type: 'lease',
+      description: 'Created from App test',
+    });
+    expect(view.textContent).toContain('Lease Agent E2E');
+    expect(view.textContent).toContain('unknown');
+
+    click(actionButton(view, 'Archive agent'));
+    await flush();
+    expect(agentApi.archiveTenantAgent).toHaveBeenCalledWith('http://api.local', 'tenant-a', 'agent-12345678');
+  });
+
+  it('shows agent list and create errors', async () => {
+    const agentApi = createAgentApi({
+      listTenantAgents: jest.fn(() => Promise.reject(new Error('agents list down'))),
+      createTenantAgent: jest.fn(() => Promise.reject(new Error('agent create down'))),
+    });
+    const { view } = await renderApp({ agentApi });
+
+    click(sectionButton(view, 'Agents'));
+    await flush();
+
+    expect(view.textContent).toContain('agents list down');
+
+    click(actionButton(view, 'Create agent'));
+    await flush();
+
+    expect(view.textContent).toContain('agent create down');
+  });
+
+  it('shows an archive error and tolerates status fetch failures', async () => {
+    const agent = { ...defaultAgent, description: 'Status failure test' };
+    const agentApi = createAgentApi({
+      listTenantAgents: jest.fn(() => Promise.resolve([agent])),
+      getTenantAgentStatus: jest.fn(() => Promise.reject(new Error('status down'))),
+      archiveTenantAgent: jest.fn(() => Promise.reject(new Error('archive down'))),
+    });
+    const { view } = await renderApp({ agentApi });
+
+    click(sectionButton(view, 'Agents'));
+    await flush();
+    click(
+      [...view.querySelectorAll('button')].find((button) => button.textContent?.includes('Lease Agent')) as Element,
+    );
+    await flush();
+    click(actionButton(view, 'Archive agent'));
+    await flush();
+
+    expect(view.textContent).toContain('archive down');
+    expect(view.textContent).toContain('unknown');
+  });
+
+  it('polls agent status while agents are visible', async () => {
+    jest.useFakeTimers();
+    const agentApi = createAgentApi({
+      listTenantAgents: jest.fn(() => Promise.resolve([defaultAgent])),
+      getTenantAgentStatus: jest.fn<AgentRegistryApi['getTenantAgentStatus']>(() =>
+        Promise.resolve({
+          tenantId: 'tenant-a',
+          agentId: defaultAgent.id,
+          computedStatus: 'idle',
+          updatedAt: '2026-06-24T10:00:00.000Z',
+        }),
+      ),
+    });
+    const { view } = await renderApp({ agentApi, agentPollIntervalMs: 1000 });
+
+    click(sectionButton(view, 'Agents'));
+    await flush();
+
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+      await Promise.resolve();
+    });
+
+    expect(agentApi.getTenantAgentStatus).toHaveBeenCalledTimes(2);
+    expect(view.textContent).toContain('idle');
+  });
+
+  it('updates an existing optimistic agent when a create response reuses the id', async () => {
+    const updatedAgent = {
+      ...defaultAgent,
+      name: 'Updated Lease Agent',
+    };
+    const otherAgent = {
+      ...defaultAgent,
+      id: 'agent-87654321',
+      name: 'Other Agent',
+    };
+    const agentApi = createAgentApi({
+      listTenantAgents: jest
+        .fn<AgentRegistryApi['listTenantAgents']>()
+        .mockResolvedValueOnce([defaultAgent, otherAgent])
+        .mockResolvedValue([updatedAgent, otherAgent]),
+      createTenantAgent: jest.fn(() => Promise.resolve(updatedAgent)),
+    });
+    const { view } = await renderApp({ agentApi });
+
+    click(sectionButton(view, 'Agents'));
+    await flush();
+    click(actionButton(view, 'Create agent'));
+    await flush();
+    await flush();
+
+    expect(view.textContent).toContain('Updated Lease Agent');
+    expect(view.textContent).toContain('Other Agent');
   });
 
   it('shows online when the health check resolves', async () => {
